@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
-<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box;height:100%}</style>
+<style>html,body{height:100%;margin:0;background:#000}</style>
 </head>
 <body>
 <title>LuTrex</title>
@@ -40,7 +40,7 @@ button{cursor:pointer}
 svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tn{font-variant-numeric:tabular-nums}
 
-#app{height:100%;display:flex;flex-direction:column;max-width:560px;margin:0 auto}
+#app{position:fixed;top:0;bottom:0;left:0;right:0;display:flex;flex-direction:column;max-width:560px;margin:0 auto;padding-top:env(safe-area-inset-top,0px)}
 .top{flex:none;display:flex;align-items:center;gap:10px;padding-block:10px 8px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));border-bottom:1px solid var(--line)}
 .logo{display:flex;align-items:center;gap:7px;min-width:0;flex:1}
 .logo svg{width:28px;height:28px;flex:none}
@@ -202,7 +202,7 @@ a.btn{color:inherit;text-decoration:none}
 .banner button{margin-left:auto;background:none;border:0;color:var(--brand);font-weight:600;font-size:12px;padding:2px}
 
 /* Tab bar */
-.tabs{flex:none;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-top:1px solid var(--line);background:var(--bg);padding-left:max(6px,env(safe-area-inset-left,0px));padding-right:max(6px,env(safe-area-inset-right,0px));padding-bottom:4px}
+.tabs{flex:none;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-top:1px solid var(--line);background:var(--bg);padding-left:max(6px,env(safe-area-inset-left,0px));padding-right:max(6px,env(safe-area-inset-right,0px));padding-bottom:max(4px,calc(env(safe-area-inset-bottom,0px) - 18px))}
 .tab{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 0 5px;border:0;background:none;color:var(--faint);font-size:10px;font-weight:500}
 .tab svg.i{width:22px;height:22px}
 .tab.on{color:var(--c,var(--brand))}
@@ -222,7 +222,7 @@ a.btn{color:inherit;text-decoration:none}
 .ritem .when{margin-left:auto;color:var(--muted);font-size:12px;white-space:nowrap}
 .confirm{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--due)}
 
-.toast{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:9px 14px;border-radius:10px;font-weight:600;font-size:13px;z-index:30;max-width:calc(100% - 32px);text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(70px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:9px 14px;border-radius:10px;font-weight:600;font-size:13px;z-index:30;max-width:calc(100% - 32px);text-align:center}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 
@@ -399,7 +399,23 @@ function tripRange(){
   }
   return a?{from:a,to:b}:null;
 }
-function tripDays(){const r=tripRange();if(!r)return [];const n=Math.min(diffDays(r.from,r.to),400);const out=[];for(let i=0;i<=n;i++)out.push(addDays(r.from,i));return out;}
+function itemSpan(x){
+  if(x.kind==='stay')return x.from?[x.from,x.until&&x.until>x.from?x.until:x.from]:null;
+  if(x.kind==='travel')return x.depDate?[x.depDate,x.arrDate&&x.arrDate>x.depDate?x.arrDate:x.depDate]:null;
+  return x.date?[x.date,x.date]:null;
+}
+function tripSegments(){ // groups of items; a gap of more than 14 empty days starts a new group
+  const sp=state.items.map(x=>({x,s:itemSpan(x)})).filter(o=>o.s&&/^\d{4}-\d\d-\d\d$/.test(o.s[0])).sort((a,b)=>a.s[0]<b.s[0]?-1:1);
+  const segs=[];
+  for(const o of sp){const c=segs[segs.length-1];
+    if(c&&diffDays(c.to,o.s[0])<=15){if(o.s[1]>c.to)c.to=o.s[1];c.items.push(o.x);}
+    else segs.push({from:o.s[0],to:o.s[1],items:[o.x]});}
+  let main=null;for(const g of segs)if(!main||g.items.length>main.items.length)main=g;
+  segs.forEach(g=>g.main=g===main);
+  return segs;
+}
+function tripDays(){const out=[];for(const g of tripSegments()){const n=Math.min(diffDays(g.from,g.to),120);for(let i=0;i<=n;i++)out.push(addDays(g.from,i));}return out;}
+function strayItems(){const segs=tripSegments();if(segs.length<2)return [];return segs.filter(g=>!g.main).flatMap(g=>g.items);}
 function focusDay(days){
   if(!days.length)return null;
   const t=todayStr();
@@ -478,10 +494,16 @@ function bfBadge(kind,cost){
   if(kind==='none')return '<span class="bf none" title="No breakfast">'+I('fork')+'</span>';
   return '';
 }
-const dayNo=(day,days)=>{const i=days.indexOf(day);return i>=0?'Day '+(i+1):'';};
+const dayNo=(day)=>{const m=tripSegments().find(g=>g.main);return m&&day>=m.from&&day<=m.to?'Day '+(diffDays(m.from,day)+1):'';};
+function itemTitle(x){return x.kind==='travel'?(x.from||'')+' \u2192 '+(x.to||''):(x.name||'');}
+function strayBanner(){
+  const st=strayItems();if(!st.length)return '';
+  return '<div class="pad"><div class="banner" style="align-items:flex-start;color:var(--fg)">'+I('alert')+'<div><b>Check the year?</b> '+(st.length===1?'This item is':'These items are')+' far away from the rest of your trip. Tap to fix.'+
+    st.slice(0,6).map(x=>'<div data-id="'+esc(x.id)+'" style="margin-top:6px;color:var(--brand);cursor:pointer">'+esc(itemTitle(x))+' \u00b7 '+esc(dlabel(itemSpan(x)[0]))+' '+itemSpan(x)[0].slice(0,4)+'</div>').join('')+'</div></div></div>';
+}
 function dayHead(day,days,extra){
   const t=todayStr()===day;
-  return '<div class="dayhead pad'+(t?' today':'')+'" data-day="'+day+'"><b>'+esc(dlabel(day))+'</b><span class="dn">'+dayNo(day,days)+'</span>'+(t?'<span class="tag">Today</span>':'')+(extra||'')+'</div>';
+  return '<div class="dayhead pad'+(t?' today':'')+'" data-day="'+day+'"><b>'+esc(dlabel(day))+(dayNo(day)?'':' '+day.slice(0,4))+'</b><span class="dn">'+dayNo(day)+'</span>'+(t?'<span class="tag">Today</span>':'')+(extra||'')+'</div>';
 }
 function dcol(day){const p=dparts(day);return '<div class="dcol"><div class="w">'+p.w+'</div><div class="d tn">'+p.d+'</div><div class="m">'+p.m+'</div></div>';}
 function viewHead(title,icon,color,right){
@@ -500,7 +522,7 @@ function noteBanner(){return state.offlineNote?'<div class="pad"><div class="ban
 /* ---------- views ---------- */
 function vSchedule(){
   const days=tripDays();
-  let h=noteBanner()+exampleBanner();
+  let h=noteBanner()+exampleBanner()+strayBanner();
   if(!days.length)return h+emptyState();
   const now=Date.now();
   const nx=upcoming().find(e=>e.ts>now);
@@ -909,6 +931,8 @@ function openImportResult(res){
     h+='<div class="banner" style="margin:10px 0">'+I('alert')+'<span>'+res.errors.length+' row'+(res.errors.length===1?' has a problem and':'s have problems and')+' will not be imported. Fix '+(res.errors.length===1?'it':'them')+' in the file and import again'+(n?', or import the rest now':'')+'.</span></div>'+
       '<ul class="hint" style="padding-left:18px;margin:6px 0 10px;line-height:1.45">'+res.errors.slice(0,30).map(e=>'<li>'+esc(e)+'</li>').join('')+(res.errors.length>30?'<li>…and '+(res.errors.length-30)+' more</li>':'')+'</ul>';
   }
+  const past=res.items.filter(x=>itemSpan(x)&&itemSpan(x)[0]<todayStr());
+  if(past.length)h+='<div class="banner" style="margin:10px 0">'+I('alert')+'<span>'+past.length+' item'+(past.length===1?' is':'s are')+' dated in the past. Check the year: '+esc(past.slice(0,4).map(x=>itemTitle(x)+' ('+itemSpan(x)[0].split('-').reverse().join('.')+')').join(', '))+(past.length>4?'\u2026':'')+'</span></div>';
   if(n){
     h+='<div class="btns"><button class="btn primary" data-act="impAdd">'+I('plus')+'Add to my trip</button><button class="btn" data-act="impReplace">Replace my trip</button></div>';
     if(state.items.length)h+='<div class="hint">“Replace” deletes the '+state.items.length+' item'+(state.items.length===1?'':'s')+' now in LuTrex first.</div>';
