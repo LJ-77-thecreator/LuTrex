@@ -802,6 +802,7 @@ function openSettings(){
     '<div class="sec"><h3>Reminders</h3>'+reminderHelp()+'</div>'+
     '<div class="sec"><h3>Backup</h3><div class="hint">Copy your trip to a file, or load one back.</div><div class="btns"><button class="btn" data-act="export">'+I('dl')+'Save backup</button><label class="btn" for="importFile" style="cursor:pointer">'+I('up')+'Load backup</label></div><input type="file" id="importFile" accept=".json,application/json" hidden></div>'+
     '<div class="sec"><h3>Import from Excel</h3><div class="hint">Fill in the LuTrex Excel template, then load it here. You can check everything before it is added.</div><div class="btns"><a class="btn" href="LuTrex-template.xlsx" download="LuTrex-template.xlsx">'+I('dl')+'Get template</a><label class="btn primary" for="xlsxFile" style="cursor:pointer">'+I('up')+'Import Excel</label></div><input type="file" id="xlsxFile" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" hidden></div>'+
+    '<div class="sec"><h3>Screen info (for fixing layout)</h3><div class="hint tn" style="font-family:ui-monospace,monospace;font-size:11px;line-height:1.5;white-space:pre-wrap">'+esc(screenInfo())+'</div></div>'+
     '<div class="sec"><h3>Trip data</h3><div class="btns"><button class="btn" data-act="example">Load example trip</button><button class="btn danger" data-act="askClear">Delete all</button></div><div id="clearArea"></div>'+
     '<div class="hint">'+(store.mode==='db'?'Saved to your LuTrex account storage. Opens the same on any device where you\u2019re signed in.':'Saved on this device.')+'</div></div>';
   sheet(h);
@@ -950,6 +951,20 @@ async function doImport(replace){
   closeSheet();state.tab='schedule';render(true);toast((replace?'Replaced with ':'Added ')+list.length+' item'+(list.length===1?'':'s'));
 }
 
+function screenInfo(){
+  const pr=document.createElement('div');pr.style.cssText='position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)';
+  document.body.appendChild(pr);const cs=getComputedStyle(pr);const ins=[cs.paddingTop,cs.paddingBottom].map(v=>parseFloat(v)||0);pr.remove();
+  const vv=window.visualViewport,app=$('#app').getBoundingClientRect(),tabs=$('#tabs').getBoundingClientRect();
+  const st=!!(navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches));
+  const ios=(navigator.userAgent.match(/OS (\d+[_\d]*) like Mac/)||[])[1]||'?';
+  return 'home-screen app: '+(st?'yes':'no')+'   iOS '+ios.replace(/_/g,'.')+'\n'+
+    'screen: '+screen.width+' x '+screen.height+'   pixel ratio '+devicePixelRatio+'\n'+
+    'window: '+innerWidth+' x '+innerHeight+'   page '+document.documentElement.clientHeight+'\n'+
+    'visible: '+(vv?Math.round(vv.width)+' x '+Math.round(vv.height)+' (top '+Math.round(vv.offsetTop)+')':'?')+'\n'+
+    'safe area: top '+ins[0]+'  bottom '+ins[1]+'\n'+
+    'app box: '+Math.round(app.top)+' to '+Math.round(app.bottom)+'   tab bar '+Math.round(tabs.top)+' to '+Math.round(tabs.bottom)+'\n'+
+    'status bar style: '+(((document.querySelector('meta[name=apple-mobile-web-app-status-bar-style]')||{}).content)||'?')+'   version 7';
+}
 /* ---------- export ---------- */
 function icsText(){
   const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//LuTrex//Trip//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:'+icsEsc(state.settings.tripName||'LuTrex trip')];
