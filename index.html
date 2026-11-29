@@ -187,6 +187,7 @@ textarea{min-height:70px;resize:vertical}
 .err{font-size:12px;color:var(--due)}
 .btns{display:flex;gap:10px;margin-top:4px}
 .btn{flex:1;padding:13px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font-weight:600;font-size:15px;display:flex;align-items:center;justify-content:center;gap:6px}
+a.btn{color:inherit;text-decoration:none}
 .btn.primary{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
 .btn.danger{color:var(--due)}
 .btn.small{flex:none;padding:9px 12px;font-size:13px}
@@ -778,9 +779,151 @@ function openSettings(){
     '<div class="sec" style="border-top:0;padding-top:0">'+fld('setTrip','Trip name','',inp('setTrip',s.tripName,'text','placeholder="e.g. Greece 2026"'))+fld('setCur','Currency','wallet',sel('setCur',CUR.map(c=>[c,c]),s.currency||'EUR'))+'<div class="btns"><button class="btn primary" data-act="saveSettings">Save</button></div></div>'+
     '<div class="sec"><h3>Reminders</h3>'+reminderHelp()+'</div>'+
     '<div class="sec"><h3>Backup</h3><div class="hint">Copy your trip to a file, or load one back.</div><div class="btns"><button class="btn" data-act="export">'+I('dl')+'Save backup</button><label class="btn" for="importFile" style="cursor:pointer">'+I('up')+'Load backup</label></div><input type="file" id="importFile" accept=".json,application/json" hidden></div>'+
+    '<div class="sec"><h3>Import from Excel</h3><div class="hint">Fill in the LuTrex Excel template, then load it here. You can check everything before it is added.</div><div class="btns"><a class="btn" href="LuTrex-template.xlsx" download="LuTrex-template.xlsx">'+I('dl')+'Get template</a><label class="btn primary" for="xlsxFile" style="cursor:pointer">'+I('up')+'Import Excel</label></div><input type="file" id="xlsxFile" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" hidden></div>'+
     '<div class="sec"><h3>Trip data</h3><div class="btns"><button class="btn" data-act="example">Load example trip</button><button class="btn danger" data-act="askClear">Delete all</button></div><div id="clearArea"></div>'+
     '<div class="hint">'+(store.mode==='db'?'Saved to your LuTrex account storage. Opens the same on any device where you\u2019re signed in.':'Saved on this device.')+'</div></div>';
   sheet(h);
+}
+
+/* ---------- Excel import ---------- */
+function loadXLSX(){
+  if(window.XLSX)return Promise.resolve(window.XLSX);
+  return new Promise((ok,bad)=>{const s=document.createElement('script');s.src='xlsx.mini.min.js';s.onload=()=>window.XLSX?ok(window.XLSX):bad();s.onerror=bad;document.head.appendChild(s);});
+}
+const xNorm=s=>String(s==null?'':s).toLowerCase().replace(/\*/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+const XSHEETS={
+  stay:{names:['accommodation','accommodations','stays','stay','hotels'],label:'Accommodation',cols:{
+    name:['name','hotel','accommodation'],city:['city'],from:['from','check in date'],until:['until','to','check out date'],paid:['paid'],cost:['price total','price','cost'],
+    breakfast:['breakfast'],bfCost:['breakfast price per day','breakfast price'],checkIn:['check in'],checkOut:['check out'],via:['booked via','via'],ref:['booking number'],remind:['reminder'],note:['notes','note']}},
+  travel:{names:['travel','travels','transport'],label:'Travel',cols:{
+    type:['type','type of travel'],from:['departure','from'],to:['arrival','to'],company:['company'],depDate:['departs date','departure date','departs'],depTime:['departs time','departure time'],
+    arrDate:['arrives date','arrival date','arrives'],arrTime:['arrives time','arrival time'],dur:['travel time','duration'],paid:['paid'],cost:['price','cost'],ref:['booking number seat','booking number','seat'],remind:['reminder'],info:['additional info','info','notes']}},
+  activity:{names:['activities','activity'],label:'Activities',cols:{
+    name:['activity','name'],date:['date'],time:['time'],place:['where','place'],dur:['duration'],cost:['cost','price'],paid:['paid'],remind:['reminder'],note:['notes','note']}}
+};
+function xDate(v){
+  if(v==null||v==='')return '';
+  if(v instanceof Date&&!isNaN(v))return v.getFullYear()+'-'+pad(v.getMonth()+1)+'-'+pad(v.getDate());
+  if(typeof v==='number'&&v>20000&&v<80000){const d=new Date(Date.UTC(1899,11,30)+Math.floor(v)*864e5);return fromD(d);}
+  const s=String(v).trim();let m;
+  if((m=s.match(/^(\d{4})[-./](\d{1,2})[-./](\d{1,2})/)))return ok(+m[1],+m[2],+m[3]);
+  if((m=s.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{2,4})$/)))return ok(+m[3]<100?2000+(+m[3]):+m[3],+m[2],+m[1]);
+  return null;
+  function ok(y,mo,d){if(mo<1||mo>12||d<1||d>31)return null;const r=y+'-'+pad(mo)+'-'+pad(d);return fromD(toD(r))===r?r:null;}
+}
+function xTime(v){
+  if(v==null||v==='')return '';
+  if(v instanceof Date&&!isNaN(v))return pad(v.getHours())+':'+pad(v.getMinutes());
+  if(typeof v==='number'){if(v>=0&&v<1){const m=Math.round(v*1440)%1440;return pad(Math.floor(m/60))+':'+pad(m%60);}if(v>=1)return xTime(v%1);return null;}
+  const m=String(v).trim().match(/^(\d{1,2})[:.h](\d{2})/);
+  if(m&&+m[1]<24&&+m[2]<60)return pad(+m[1])+':'+m[2];
+  const h=String(v).trim().match(/^(\d{1,2})$/);if(h&&+h[1]<24)return pad(+h[1])+':00';
+  return null;
+}
+function xDur(v){ // minutes
+  if(v==null||v==='')return 0;
+  if(typeof v==='number'){if(v<0)return null;return v<1?Math.round(v*1440):Math.round(v);}
+  const s=String(v).trim().toLowerCase();let m;
+  if((m=s.match(/^(\d{1,3})[:.](\d{1,2})$/)))return +m[1]*60+(+m[2]);
+  if((m=s.match(/^(?:(\d+)\s*h)?\s*(?:(\d+)\s*m(?:in)?)?$/))&&(m[1]||m[2]))return (+m[1]||0)*60+(+m[2]||0);
+  if(/^\d+$/.test(s))return +s;
+  return null;
+}
+function xNum(v){if(v==null||v==='')return 0;if(typeof v==='number')return v>=0?v:null;const s=String(v).replace(/[^\d,.\-]/g,'').replace(',','.');const n=parseFloat(s);return isFinite(n)&&n>=0?n:null;}
+function xYes(v){const s=xNorm(v);if(!s)return false;if(['yes','y','true','1','paid','ano','ja','si','oui','x'].includes(s))return true;if(['no','n','false','0','not paid','nie','ne','nein'].includes(s))return false;return null;}
+function xPick(v,map,def){const s=xNorm(v);if(!s)return def;for(const [k,alts] of map)if(alts.includes(s))return k;return null;}
+function xRemind(v){
+  if(v==null||v==='')return undefined;
+  const s=xNorm(v);const r=REMIND.find(([,l])=>xNorm(l)===s);if(r)return r[0];
+  if(['none','no','off','0'].includes(s))return 0;
+  const n=xDur(v);if(n!=null&&n>=0)return n;return null;
+}
+function parseWorkbook(wb){
+  const items=[],errors=[],found={stay:0,travel:0,activity:0};let skipped=0,sheetsSeen=0;
+  for(const kind of ['stay','travel','activity']){
+    const def=XSHEETS[kind];
+    const sn=wb.SheetNames.find(n=>def.names.includes(xNorm(n)));
+    if(!sn)continue;sheetsSeen++;
+    const rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true,defval:''});
+    if(!rows.length)continue;
+    const head=rows[0].map(xNorm),col={};
+    for(const [f,alts] of Object.entries(def.cols)){for(const a of alts){const i=head.indexOf(a);if(i>=0){col[f]=i;break;}}}
+    for(let r=1;r<rows.length;r++){
+      const row=rows[r];
+      const get=f=>col[f]==null?'':(typeof row[col[f]]==='string'?row[col[f]].trim():row[col[f]]);
+      if(!row.some(c=>String(c).trim()!==''))continue;
+      if(row.some(c=>/^example\b/i.test(String(c).trim()))){skipped++;continue;}
+      const probs=[];const where=def.label+', row '+(r+1);
+      const need=(v,label)=>{if(v===''||v==null)probs.push(label+' is empty');return v;};
+      const bad=(v,label,hint)=>{if(v===null)probs.push(label+' “'+String(get.last)+'” '+hint);return v;};
+      const g=f=>{get.last=get(f);return get.last;};
+      let x;
+      const paid=bad(xYes(g('paid')),'Paid','should be Yes or No');
+      const cost=bad(xNum(g('cost')),'Price','is not a number');
+      const remind=bad(xRemind(g('remind')),'Reminder','is not one of the list options');
+      if(kind==='stay'){
+        const from=bad(xDate(g('from')),'From','is not a date'),until=bad(xDate(g('until')),'Until','is not a date');
+        x={kind,name:String(need(g('name'),'Name')),city:String(get('city')),from,until,paid,cost,
+          breakfast:bad(xPick(g('breakfast'),[['none',['none','no']],['free',['free','included','yes']],['paid',['paid','extra']]],'none'),'Breakfast','should be None, Free or Paid'),
+          bfCost:bad(xNum(g('bfCost')),'Breakfast price','is not a number'),
+          checkIn:bad(xTime(g('checkIn')),'Check-in','is not a time (use 14:00)')||'15:00',checkOut:bad(xTime(g('checkOut')),'Check-out','is not a time (use 11:00)')||'11:00',
+          via:bad(xPick(g('via'),[['booking',['booking com','booking']],['expedia',['expedia']],['other',['other direct','other','direct']]],'booking'),'Booked via','should be Booking.com, Expedia or Other / direct'),
+          ref:String(get('ref')),note:String(get('note'))};
+        need(get('from'),'From');need(get('until'),'Until');
+        if(x.breakfast!=='paid')x.bfCost=0;
+        if(from&&until&&until<=from)probs.push('Until must be after From');
+      }else if(kind==='travel'){
+        const depDate=bad(xDate(g('depDate')),'Departs date','is not a date');
+        const arr=bad(xDate(g('arrDate')),'Arrives date','is not a date');
+        const types=Object.keys(TT).map(t=>[t,[t,xNorm(TT[t].label)].concat(t==='flight'?['plane','fly']:t==='ferry'?['boat','ship']:t==='taxi'?['car','uber','transfer']:[])]);
+        x={kind,type:bad(xPick(g('type'),types,null),'Type','should be Flight, Ferry, Taxi, Train, Bus or Other'),
+          from:String(need(get('from'),'Departure')),to:String(need(get('to'),'Arrival')),company:String(get('company')),
+          depDate,depTime:bad(xTime(g('depTime')),'Departs time','is not a time (use 07:05)'),arrDate:arr||depDate,arrTime:bad(xTime(g('arrTime')),'Arrives time','is not a time (use 10:20)'),
+          paid,cost,ref:String(get('ref')),info:String(get('info'))};
+        need(get('type'),'Type');need(get('depDate'),'Departs date');
+        const dm=bad(xDur(g('dur')),'Travel time','is not a duration (use 2:15)');
+        if(dm!=null&&x.depDate&&x.type){const auto=travelMinutes(Object.assign({},x,{durMin:0}));x.durMin=dm&&Math.abs(dm-auto)>=5?dm:0;
+          if(x.arrTime&&x.depTime&&x.arrDate&&localTs(x.arrDate,x.arrTime)<localTs(x.depDate,x.depTime)&&!x.durMin)probs.push('Arrival is before departure');}
+      }else{
+        x={kind,name:String(need(g('name'),'Activity')),date:bad(xDate(g('date')),'Date','is not a date'),time:bad(xTime(g('time')),'Time','is not a time (use 09:00)'),
+          place:String(get('place')),durMin:bad(xDur(g('dur')),'Duration','is not a duration (use 1:30)'),cost,paid,note:String(get('note'))};
+        need(get('date'),'Date');
+      }
+      if(remind!==undefined&&remind!==null)x.remind=remind;
+      const uniq=[...new Set(probs)];
+      if(uniq.length){errors.push(where+': '+uniq.join(', ')+'.');continue;}
+      items.push(x);found[kind]++;
+    }
+  }
+  return {items,errors,found,skipped,sheetsSeen};
+}
+function openImportResult(res){
+  const f=res.found,n=res.items.length;
+  const parts=[[f.stay,'accommodation'],[f.travel,'travel'],[f.activity,'activit'+(f.activity===1?'y':'ies')]].filter(p=>p[0]).map(p=>p[0]+' '+p[1]);
+  let h='<h2>'+I('up')+'Import from Excel<button class="iconbtn x" data-act="closeSheet" aria-label="Close">'+I('x')+'</button></h2>';
+  if(!res.sheetsSeen)h+='<p class="hint">This file has no Accommodation, Travel or Activities tab. Use the LuTrex template.</p>';
+  else if(n)h+='<p>Ready to import <b>'+n+'</b> item'+(n===1?'':'s')+': '+esc(parts.join(', '))+'.</p>';
+  else if(!res.errors.length)h+='<p class="hint">No rows filled in yet'+(res.skipped?' (only the example rows)':'')+'.</p>';
+  if(res.skipped&&n)h+='<p class="hint">Skipped '+res.skipped+' example row'+(res.skipped===1?'':'s')+'.</p>';
+  if(res.errors.length){
+    h+='<div class="banner" style="margin:10px 0">'+I('alert')+'<span>'+res.errors.length+' row'+(res.errors.length===1?' has a problem and':'s have problems and')+' will not be imported. Fix '+(res.errors.length===1?'it':'them')+' in the file and import again'+(n?', or import the rest now':'')+'.</span></div>'+
+      '<ul class="hint" style="padding-left:18px;margin:6px 0 10px;line-height:1.45">'+res.errors.slice(0,30).map(e=>'<li>'+esc(e)+'</li>').join('')+(res.errors.length>30?'<li>…and '+(res.errors.length-30)+' more</li>':'')+'</ul>';
+  }
+  if(n){
+    h+='<div class="btns"><button class="btn primary" data-act="impAdd">'+I('plus')+'Add to my trip</button><button class="btn" data-act="impReplace">Replace my trip</button></div>';
+    if(state.items.length)h+='<div class="hint">“Replace” deletes the '+state.items.length+' item'+(state.items.length===1?'':'s')+' now in LuTrex first.</div>';
+  }
+  state.pendingImport=n?res.items:null;$('#toastHost').innerHTML='';
+  sheet(h);
+}
+async function doImport(replace){
+  const list=state.pendingImport;if(!list)return;state.pendingImport=null;
+  try{
+    if(replace){await store.replaceAll(list.map(x=>Object.assign({},x)),null);}
+    else if(store.mode==='db'){for(const x of list)await store.save(Object.assign({},x));}
+    else{const now=Date.now();state.items=state.items.concat(list.map(x=>Object.assign({},x,{id:uid(),updated:now})));store.writeLocal();}
+  }catch(e){toast('Could not import. Try again.');return;}
+  closeSheet();state.tab='schedule';render(true);toast((replace?'Replaced with ':'Added ')+list.length+' item'+(list.length===1?'':'s'));
 }
 
 /* ---------- export ---------- */
@@ -921,6 +1064,8 @@ document.addEventListener('click',async ev=>{
     if(act==='saveSettings'){state.settings.tripName=$('#setTrip').value.trim();state.settings.currency=$('#setCur').value;try{await store.saveSettings();}catch(e){toast('Could not save');return;}closeSheet();render();toast('Saved');return;}
     if(act==='ics'){if(!state.items.length){toast('Add something first');return;}await saveFile((state.settings.tripName||'LuTrex trip').replace(/[^\w\- ]+/g,'').trim()+'.ics',icsText(),'text/calendar');return;}
     if(act==='export'){await saveFile('lutrex-backup-'+todayStr()+'.json',JSON.stringify({app:'LuTrex',version:1,settings:state.settings,items:state.items},null,1),'application/json');return;}
+    if(act==='impAdd'){await doImport(false);return;}
+    if(act==='impReplace'){await doImport(true);return;}
     if(act==='notify'){try{const p=await Notification.requestPermission();toast(p==='granted'?'Alerts on':'Alerts are off');}catch(e){}openReminders();return;}
   }
   const sg=ev.target.closest('[data-seg] button');
@@ -940,6 +1085,15 @@ document.addEventListener('submit',async ev=>{
 });
 document.addEventListener('change',ev=>{
   const t=ev.target;
+  if(t.id==='xlsxFile'&&t.files&&t.files[0]){
+    const file=t.files[0];t.value='';toast('Reading file\u2026');
+    (async()=>{
+      let X;try{X=await loadXLSX();}catch(e){toast('Could not load the Excel reader. Check your connection.');return;}
+      try{const buf=await file.arrayBuffer();const wb=X.read(buf,{type:'array'});openImportResult(parseWorkbook(wb));}
+      catch(e){if(/\.numbers$/i.test(file.name))toast('Export it from Numbers as Excel (.xlsx) first');else toast('That file can\u2019t be read as Excel');}
+    })();
+    return;
+  }
   if(t.id==='importFile'&&t.files&&t.files[0]){
     const fr=new FileReader();
     fr.onload=async()=>{

@@ -13,3 +13,6 @@ Settings (slider icon) → **Add to Calendar (.ics)**. iPhone Calendar imports e
 
 ## Moving data
 Settings → Save backup / Load backup moves your trip between the preview on claude.ai and this app.
+
+## Import from Excel
+Settings → **Get template** downloads `LuTrex-template.xlsx` (tabs: Accommodation, Travel, Activities). Fill it in (delete the grey EXAMPLE rows), then Settings → **Import Excel**. LuTrex lists any rows with problems and lets you **Add to my trip** or **Replace my trip**. Excel reading uses SheetJS (`xlsx.mini.min.js`, bundled so it works offline).
