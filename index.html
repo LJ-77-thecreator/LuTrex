@@ -225,6 +225,25 @@ a.btn{color:inherit;text-decoration:none}
 .ritem{display:flex;gap:8px;align-items:center;font-size:13px}
 .ritem .pict{width:20px;height:20px}
 .ritem .when{margin-left:auto;color:var(--muted);font-size:12px;white-space:nowrap}
+.tkchip{display:inline-grid;place-items:center;flex:none;width:28px;height:22px;border-radius:6px;color:var(--brand);background:color-mix(in srgb,var(--brand) 14%,transparent);border:1px solid color-mix(in srgb,var(--brand) 35%,transparent)}
+.tkchip svg.i{width:15px!important;height:15px!important}
+.tklist{display:flex;flex-direction:column;gap:6px}
+.tkitem{display:flex;gap:6px;align-items:stretch}
+.tkopen{flex:1;min-width:0;display:flex;align-items:center;gap:9px;text-align:left;padding:10px 11px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg)}
+.tkopen svg.i{width:18px;height:18px;color:var(--brand);flex:none}
+.tkopen .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;font-size:14px}
+.tkopen small{color:var(--muted);font-size:11px;white-space:nowrap}
+.tkitem .iconbtn{height:auto;min-height:42px;width:42px}
+.tkref{font-family:ui-monospace,monospace;font-size:22px;font-weight:700;letter-spacing:.06em;color:var(--fg);user-select:all;-webkit-user-select:all}
+.viewer{position:fixed;inset:0;z-index:40;background:#000;display:flex;flex-direction:column}
+.vbar{flex:none;display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 8px max(12px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line);background:var(--bg)}
+.vbar .vname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;color:var(--muted);text-align:center}
+.vbody{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;background:#1a1a1a;padding-bottom:env(safe-area-inset-bottom,0px)}
+.vbody img,.vbody canvas{display:block;width:100%;height:auto;background:#fff}
+.vbody canvas + canvas{margin-top:8px}
+.vbody.zoom img,.vbody.zoom canvas{width:250%;max-width:none}
+.vbody iframe{width:100%;height:100%;border:0;background:#fff}
+.vbody .vmsg{color:var(--muted);text-align:center;padding:40px 16px;font-size:14px}
 .confirm{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--due)}
 
 .toast{position:fixed;left:50%;bottom:calc(70px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:9px 14px;border-radius:10px;font-weight:600;font-size:13px;z-index:30;max-width:calc(100% - 32px);text-align:center}
@@ -280,7 +299,13 @@ const P={
   moon:'<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
   dl:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
   up:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>',
-  info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>'
+  info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
+  ticket:'<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2M13 17v2M13 11v2"/>',
+  link:'<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+  share:'<path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="m16 6-4-4-4 4"/><path d="M12 2v13"/>',
+  file:'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/>',
+  img:'<rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/>',
+  zoom:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3M11 8v6M8 11h6"/>'
 };
 const I=(n,cls)=>'<svg class="i'+(cls?' '+cls:'')+'" viewBox="0 0 24 24" aria-hidden="true">'+(P[n]||'')+'</svg>';
 
@@ -366,9 +391,157 @@ const store={
   }
 };
 
+/* ---------- ticket files (kept in IndexedDB on this device) ---------- */
+const files={
+  _db:null,
+  open(){
+    if(!this._db){
+      this._db=new Promise((ok,bad)=>{
+        if(!window.indexedDB){bad(new Error('no idb'));return;}
+        const r=indexedDB.open('lutrex-files',1);
+        r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('files'))r.result.createObjectStore('files',{keyPath:'id'});};
+        r.onsuccess=()=>ok(r.result);r.onerror=()=>bad(r.error);
+      });
+      this._db.catch(()=>{this._db=null;});
+    }
+    return this._db;
+  },
+  async tx(mode,fn){
+    const db=await this.open();
+    return new Promise((ok,bad)=>{
+      const t=db.transaction('files',mode),req=fn(t.objectStore('files'));let res;
+      if(req)req.onsuccess=()=>{res=req.result;};
+      t.oncomplete=()=>ok(res);t.onerror=t.onabort=()=>bad(t.error);
+    });
+  },
+  put(rec){return this.tx('readwrite',s=>s.put(rec));},
+  get(id){return this.tx('readonly',s=>s.get(id));},
+  del(id){return this.tx('readwrite',s=>s.delete(id));},
+  keys(){return this.tx('readonly',s=>s.getAllKeys());}
+};
+const usedTicketIds=()=>{const u=new Set();for(const x of state.items)for(const t of (x.tickets||[]))u.add(t.id);if(state.form)for(const t of (state.form.item.tickets||[]))u.add(t.id);return u;};
+async function gcFiles(){ // remove ticket files that no item uses any more
+  if(store.mode!=='local')return;
+  try{const used=usedTicketIds();for(const k of (await files.keys())||[])if(!used.has(k))await files.del(k);}catch(e){}
+}
+const fmtSize=b=>b>=1048576?(b/1048576).toFixed(1)+' MB':Math.max(1,Math.round(b/1024))+' KB';
+const isPdf=t=>/pdf/i.test(t.type||'')||/\.pdf$/i.test(t.name||'');
+const isImg=t=>/^image\//i.test(t.type||'');
+async function shrinkImage(file){ // big photos are made smaller so the phone does not fill up
+  if(!isImg(file)||file.size<1.5e6||/gif|svg/i.test(file.type))return file;
+  try{
+    const url=URL.createObjectURL(file);
+    const img=await new Promise((ok,bad)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=bad;i.src=url;});
+    const k=Math.min(1,2400/Math.max(img.naturalWidth,img.naturalHeight));
+    const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
+    const b=await new Promise(ok=>c.toBlob(ok,'image/jpeg',0.9));
+    if(!b||b.size>=file.size)return file;
+    return new File([b],(file.name||'ticket').replace(/\.[^.]+$/,'')+'.jpg',{type:'image/jpeg'});
+  }catch(e){return file;}
+}
+async function addTicketFiles(list){
+  const f=state.form;if(!f)return;
+  let added=0;
+  for(const file of list){
+    try{
+      const g=await shrinkImage(file);
+      const id='tk_'+uid(),data=await g.arrayBuffer();
+      const name=g.name||('Ticket '+((f.item.tickets||[]).length+1));
+      await files.put({id,name,type:g.type||'',data});
+      f.item.tickets=(f.item.tickets||[]).concat({id,name,type:g.type||'',size:data.byteLength});
+      added++;
+    }catch(e){toast('Could not store that file on this phone');}
+  }
+  if(added){
+    try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
+    const el=$('#tkList');if(el)el.innerHTML=tkListHtml(f.item.tickets,true);
+    toast(added===1?'Ticket added. Tap Save to keep it.':added+' tickets added. Tap Save to keep them.');
+  }
+}
+function tkListHtml(list,editable){
+  list=list||[];
+  if(!list.length)return '<div class="hint">No ticket yet.</div>';
+  return list.map(t=>'<div class="tkitem"><button type="button" class="tkopen" data-act="tkOpen" data-tk="'+esc(t.id)+'">'+I(isPdf(t)?'file':isImg(t)?'img':'ticket')+'<span class="nm">'+esc(t.name)+'</span><small>'+(t.size?fmtSize(t.size):'')+'</small></button>'+
+    (editable?'<button type="button" class="iconbtn" data-act="tkRemove" data-tk="'+esc(t.id)+'" aria-label="Remove ticket">'+I('x')+'</button>':'')+'</div>').join('');
+}
+const hasTickets=x=>!!((x.tickets&&x.tickets.length)||x.tkLink);
+const tkChip=x=>hasTickets(x)?'<span class="tkchip" role="button" aria-label="Open ticket" data-act="tkShow" data-tid="'+esc(x.id)+'">'+I('ticket')+'</span>':'';
+const safeLink=u=>{u=String(u||'').trim();if(!u)return '';if(!/^[a-z][a-z0-9+.-]*:/i.test(u))u='https://'+u;return /^https?:/i.test(u)?u:'';};
+function showTickets(x){
+  const list=x.tickets||[];
+  if(list.length===1&&!x.tkLink){openTicket(list[0]);return;}
+  let h='<h2>'+I('ticket')+'<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(itemTitle(x))+'</span><button class="iconbtn x" data-act="closeSheet" aria-label="Close">'+I('x')+'</button></h2>';
+  if(x.ref)h+='<div class="sec" style="border-top:0;padding-top:0"><h3>Booking number</h3><div class="tkref">'+esc(x.ref)+'</div></div>';
+  if(list.length)h+='<div class="sec"'+(x.ref?'':' style="border-top:0;padding-top:0"')+'><h3>Tickets</h3><div class="tklist">'+tkListHtml(list,false)+'</div></div>';
+  const lk=safeLink(x.tkLink);
+  if(lk)h+='<div class="sec"><h3>Ticket link</h3><div class="btns"><a class="btn" href="'+esc(lk)+'" target="_blank" rel="noopener">'+I('link')+'Open link</a></div></div>';
+  h+='<div class="sec"><div class="btns"><button class="btn" data-act="tkEdit" data-tid="'+esc(x.id)+'">Edit</button></div></div>';
+  state.tkSheetItem=x;
+  sheet(h);
+}
+const viewer={url:null,rec:null,task:0};
+function closeViewer(){viewer.task++;const v=$('#viewerHost');if(v)v.remove();if(viewer.url)URL.revokeObjectURL(viewer.url);viewer.url=null;viewer.rec=null;}
+async function openTicket(t){
+  let rec=null;try{rec=await files.get(t.id);}catch(e){}
+  if(!rec){toast('This ticket file is not on this phone');return;}
+  closeViewer();
+  const blob=new Blob([rec.data],{type:rec.type||(isPdf(rec)?'application/pdf':'')});
+  viewer.url=URL.createObjectURL(blob);viewer.rec=rec;viewer.blob=blob;
+  const host=document.createElement('div');host.id='viewerHost';
+  host.innerHTML='<div class="viewer" role="dialog" aria-modal="true" aria-label="Ticket"><div class="vbar"><button class="back" data-act="closeViewer">'+I('left')+'Close</button><span class="vname">'+esc(rec.name)+'</span>'+
+    '<button class="iconbtn" data-act="vZoom" aria-label="Zoom">'+I('zoom')+'</button>'+
+    ((navigator.share||navigator.canShare)?'<button class="iconbtn" data-act="vShare" aria-label="Share or save">'+I('share')+'</button>':'<a class="iconbtn" href="'+viewer.url+'" download="'+esc(rec.name)+'" aria-label="Save">'+I('dl')+'</a>')+
+    '</div><div class="vbody" id="vbody"></div></div>';
+  document.body.appendChild(host);
+  const body=$('#vbody');
+  if(isImg(rec)){body.innerHTML='<img alt="Ticket" src="'+viewer.url+'">';return;}
+  if(isPdf(rec)){renderPdf(rec.data,body);return;}
+  body.innerHTML='<div class="vmsg">This file can\u2019t be shown here.<br>Tap '+I('share')+' to open it in another app.</div>';
+}
+let pdfLib=null;
+async function renderPdf(data,body){
+  const my=++viewer.task;
+  body.innerHTML='<div class="vmsg">Opening ticket\u2026</div>';
+  try{
+    if(!pdfLib){pdfLib=await import('./pdf.min.js');pdfLib.GlobalWorkerOptions.workerSrc='pdf.worker.min.js';}
+    const doc=await pdfLib.getDocument({data:new Uint8Array(data.slice(0)),isEvalSupported:false}).promise;
+    if(my!==viewer.task)return;
+    body.innerHTML='';
+    const cw=body.clientWidth||375,dpr=Math.min(3,window.devicePixelRatio||1);
+    for(let n=1;n<=Math.min(doc.numPages,30);n++){
+      const page=await doc.getPage(n);if(my!==viewer.task)return;
+      const v1=page.getViewport({scale:1});
+      const vp=page.getViewport({scale:Math.min(2200,cw*dpr*1.5)/v1.width});
+      const c=document.createElement('canvas');c.width=Math.round(vp.width);c.height=Math.round(vp.height);
+      body.appendChild(c);
+      await page.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
+    }
+  }catch(e){
+    if(my!==viewer.task)return;
+    body.innerHTML='<iframe title="Ticket" src="'+viewer.url+'"></iframe>';
+  }
+}
+async function shareTicket(){
+  const r=viewer.rec;if(!r)return;
+  try{
+    const f=new File([viewer.blob],r.name||'ticket',{type:viewer.blob.type});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:r.name});return;}
+  }catch(e){if(e&&e.name==='AbortError')return;}
+  const a=document.createElement('a');a.href=viewer.url;a.download=r.name||'ticket';document.body.appendChild(a);a.click();a.remove();
+}
+// backup helpers: ticket files travel inside the backup file as text
+function bufToB64(buf){const b=new Uint8Array(buf);let s='';for(let i=0;i<b.length;i+=0x8000)s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(s);}
+function b64ToBuf(str){const s=atob(str),b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return b.buffer;}
+async function backupText(){
+  const out=[];
+  for(const id of usedTicketIds()){try{const r=await files.get(id);if(r)out.push({id:r.id,name:r.name,type:r.type,data:bufToB64(r.data)});}catch(e){}}
+  return {text:JSON.stringify({app:'LuTrex',version:2,settings:state.settings,items:state.items,files:out}),n:out.length};
+}
+
 async function connect(){
   const hasHost=!!(window.claude&&typeof window.claude.use==='function');
-  if(!hasHost){store.mode='local';store.readLocal();state.loaded=true;render(true);setupLocalNotifications();return;}
+  if(!hasHost){store.mode='local';store.readLocal();state.loaded=true;render(true);setupLocalNotifications();setTimeout(gcFiles,3000);return;}
   // inside the claude.ai viewer: try the shared database
   render(true);
   let db=null;
@@ -546,14 +719,14 @@ function vSchedule(){
         const lab=e.role==='in'?'Check-in':e.role==='out'?'Check-out':'Staying';
         const bf=breakfastOn(x,day);
         h+='<button class="ev'+(e.role==='mid'?' allday':'')+(past&&e.role!=='mid'?' past':'')+'" data-id="'+x.id+'"><div class="t">'+(e.t?esc(e.t):'&middot;')+'</div>'+icoBox(e.role==='in'?'in':e.role==='out'?'out':'bed','var(--stay)')+
-          '<div class="body"><div class="l1"><span class="grow">'+esc(x.name)+'</span>'+viaBadge(x.via)+'</div><div class="l2"><span class="nowrap">'+lab+'</span><span class="grow">'+esc(x.city)+'</span>'+(bf?bfBadge(bf,x.bfCost):'')+'</div></div></button>';
+          '<div class="body"><div class="l1"><span class="grow">'+esc(x.name)+'</span>'+tkChip(x)+viaBadge(x.via)+'</div><div class="l2"><span class="nowrap">'+lab+'</span><span class="grow">'+esc(x.city)+'</span>'+(bf?bfBadge(bf,x.bfCost):'')+'</div></div></button>';
       }else if(e.kind==='travel'){
         const t=TT[x.type]||TT.other,m=travelMinutes(x);
         h+='<button class="ev'+(past?' past':'')+'" data-id="'+x.id+'"><div class="t">'+esc(x.depTime||'')+(x.arrTime?'<small>'+esc(x.arrTime)+'</small>':'')+'</div>'+icoBox(t.icon,t.color)+
-          '<div class="body"><div class="l1"><span class="grow">'+esc(x.from)+' <span class="arrow">\u2192</span> '+esc(x.to)+'</span></div><div class="l2"><span class="grow">'+esc(x.company||t.label)+'</span>'+(m?'<span class="mini">'+I('dur')+fmtDur(m)+'</span>':'')+paidChip(x.paid)+'</div></div></button>';
+          '<div class="body"><div class="l1"><span class="grow">'+esc(x.from)+' <span class="arrow">\u2192</span> '+esc(x.to)+'</span>'+tkChip(x)+'</div><div class="l2"><span class="grow">'+esc(x.company||t.label)+'</span>'+(m?'<span class="mini">'+I('dur')+fmtDur(m)+'</span>':'')+paidChip(x.paid)+'</div></div></button>';
       }else{
         h+='<button class="ev'+(past?' past':'')+'" data-id="'+x.id+'"><div class="t">'+esc(x.time||'')+'</div>'+icoBox('act','var(--act)')+
-          '<div class="body"><div class="l1"><span class="grow">'+esc(x.name)+'</span></div><div class="l2"><span class="grow">'+(x.place?I('pin')+' '+esc(x.place):'')+'</span>'+(num(x.durMin)?'<span class="mini">'+I('dur')+fmtDur(x.durMin)+'</span>':'')+'</div></div></button>';
+          '<div class="body"><div class="l1"><span class="grow">'+esc(x.name)+'</span>'+tkChip(x)+'</div><div class="l2"><span class="grow">'+(x.place?I('pin')+' '+esc(x.place):'')+'</span>'+(num(x.durMin)?'<span class="mini">'+I('dur')+fmtDur(x.durMin)+'</span>':'')+'</div></div></button>';
       }
     }
     h+='</div>';
@@ -578,7 +751,7 @@ function vStays(){
       const bf=breakfastOn(s,day);
       const time=role==='in'?'<span class="mini time" title="Check-in">'+I('in')+esc(s.checkIn||'\u2013')+'</span>':role==='out'?'<span class="mini time" title="Check-out">'+I('out')+esc(s.checkOut||'\u2013')+'</span>':'<span class="mini">'+I('moon')+'night '+(diffDays(s.from,day)+1)+'/'+nights(s)+'</span>';
       h+='<button class="row" data-id="'+s.id+'">'+icoBox('bed','var(--stay)')+'<div class="body">'+
-        '<div class="l1"><span class="grow">'+esc(s.name)+'</span>'+viaBadge(s.via)+paidChip(s.paid)+'</div>'+
+        '<div class="l1"><span class="grow">'+esc(s.name)+'</span>'+tkChip(s)+viaBadge(s.via)+paidChip(s.paid)+'</div>'+
         '<div class="l2"><span class="grow">'+I('pin')+' '+esc(s.city)+'</span>'+time+(bf?bfBadge(bf,s.bfCost):'')+'</div></div></button>';
     }
     h+='</div></div>';
@@ -601,7 +774,7 @@ function vTravel(){
       const nextDay=x.arrDate&&x.arrDate!==x.depDate?'<sup style="color:var(--muted)">+'+diffDays(x.depDate,x.arrDate)+'</sup>':'';
       h+='<button class="row" data-id="'+x.id+'">'+icoBox(t.icon,t.color)+'<div class="body">'+
         '<div class="l1"><span class="time nowrap">'+esc(x.depTime||'--:--')+'</span><span class="grow">'+esc(x.from)+' <span class="arrow">\u2192</span> '+esc(x.to)+'</span><span class="time nowrap">'+esc(x.arrTime||'')+nextDay+'</span></div>'+
-        '<div class="l2"><span class="grow" style="color:'+t.color+'">'+esc(x.company||t.label)+'</span>'+(m?'<span class="mini">'+I('dur')+fmtDur(m)+'</span>':'')+paidChip(x.paid)+'</div></div></button>';
+        '<div class="l2"><span class="grow" style="color:'+t.color+'">'+esc(x.company||t.label)+'</span>'+(m?'<span class="mini">'+I('dur')+fmtDur(m)+'</span>':'')+paidChip(x.paid)+tkChip(x)+'</div></div></button>';
     }
     h+='</div></div>';
   }
@@ -618,7 +791,7 @@ function vActs(){
   for(const a of list){
     if(a.date!==cur){if(cur!==null)h+='</div>';cur=a.date;h+=dayHead(a.date,days)+'<div class="pad">';}
     h+='<button class="act" data-id="'+a.id+'">'+icoBox('act','var(--act)')+'<div class="body">'+
-      '<div class="l1"><span class="grow">'+esc(a.name)+'</span></div>'+
+      '<div class="l1"><span class="grow">'+esc(a.name)+'</span>'+tkChip(a)+'</div>'+
       '<div class="l2"><span class="mini time">'+I('clock')+esc(a.time||'\u2013')+'</span>'+(num(a.durMin)?'<span class="mini">'+I('dur')+fmtDur(a.durMin)+'</span>':'')+'<span class="grow">'+(a.place?I('pin')+' '+esc(a.place):'')+'</span></div></div>'+
       '<div class="cost">'+(num(a.cost)>0?esc(money(num(a.cost)))+'<small>'+paidChip(a.paid)+'</small>':'<span style="color:var(--faint);font-weight:400">free</span>')+'</div></button>';
   }
@@ -706,6 +879,7 @@ function vForm(){
       '<div class="two">'+fld('checkIn','Check-in','in',inp('checkIn',x.checkIn||'15:00','time'))+fld('checkOut','Check-out','out',inp('checkOut',x.checkOut||'11:00','time'))+'</div>'+
       fld('via','Booked via','',sel('via',[['booking','Booking.com'],['expedia','Expedia'],['other','Other / direct']],x.via||'booking'))+
       fld('ref','Booking number','',inp('ref',x.ref,'text','autocomplete="off" placeholder="Optional"'))+
+      tkField(x)+
       remindSel(120)+
       fld('note','Notes','',  '<textarea id="note" name="note" placeholder="Address, door code, phone\u2026">'+val(x.note)+'</textarea>');
   }else if(k==='travel'){
@@ -719,6 +893,7 @@ function vForm(){
       '<div class="f"><div class="lab">Paid</div>'+paidSeg+'</div>'+
       fld('cost','Price','wallet',inp('cost',x.cost,'number','inputmode="decimal" step="0.01" min="0" placeholder="0"'))+
       fld('ref','Booking number / seat','',inp('ref',x.ref,'text','autocomplete="off" placeholder="Optional"'))+
+      tkField(x)+
       remindSel((TT[x.type]||TT.flight).remind)+
       fld('info','Additional info','',  '<textarea id="info" name="info" placeholder="Terminal, gate, luggage, pickup point\u2026">'+val(x.info)+'</textarea>');
   }else{
@@ -728,12 +903,21 @@ function vForm(){
       '<div class="f"><label for="dur_h">'+I('dur')+'Duration</label>'+durPick('dur',x.durMin)+'</div>'+
       fld('cost','Cost','wallet',inp('cost',x.cost,'number','inputmode="decimal" step="0.01" min="0" placeholder="0"'))+
       '<div class="f"><div class="lab">Paid</div>'+paidSeg+'</div>'+
+      fld('ref','Booking number','',inp('ref',x.ref,'text','autocomplete="off" placeholder="Optional"'))+
+      tkField(x)+
       remindSel(60)+
-      fld('note','Notes','',  '<textarea id="note" name="note" placeholder="Tickets, what to bring\u2026">'+val(x.note)+'</textarea>');
+      fld('note','Notes','',  '<textarea id="note" name="note" placeholder="What to bring, meeting info\u2026">'+val(x.note)+'</textarea>');
   }
   h+='<div class="err" id="formErr" hidden></div><div class="btns"><button type="submit" class="btn primary">'+I('check')+(f.isNew?'Save':'Save changes')+'</button></div>';
   if(!f.isNew)h+='<div id="delArea"><div class="btns"><button type="button" class="btn danger" data-act="askDelete">Delete</button></div></div>';
   return h+'</form>';
+}
+function tkField(x){
+  return '<div class="f"><div class="lab">'+I('ticket')+'Tickets</div><div class="tklist" id="tkList">'+tkListHtml(x.tickets,true)+'</div>'+
+    '<div class="btns"><label class="btn" for="tkFile" style="cursor:pointer">'+I('plus')+'Add ticket</label></div>'+
+    '<input type="file" id="tkFile" accept="image/*,application/pdf,.pdf" multiple hidden>'+
+    '<div class="hint">PDF, screenshot or photo. Kept on this phone.</div></div>'+
+    fld('tkLink','Ticket link','link',inp('tkLink',x.tkLink,'url','autocomplete="off" inputmode="url" autocapitalize="off" placeholder="Optional, e.g. app or e-mail link"'));
 }
 function newItem(kind){
   const d=defaultDay();
@@ -753,6 +937,8 @@ function readForm(){
   const out=Object.assign({},x);
   out.paid=segv('paid')==='1';
   out.remind=+g('remind');
+  out.tkLink=safeLink(g('tkLink'));if(!out.tkLink)delete out.tkLink;
+  if(!(out.tickets&&out.tickets.length))delete out.tickets;
   if(x.kind==='stay'){
     Object.assign(out,{name:g('name'),city:g('city'),from:g('from'),until:g('until'),cost:num(g('cost')),breakfast:segv('breakfast')||'none',bfCost:num(g('bfCost')),checkIn:g('checkIn'),checkOut:g('checkOut'),via:g('via'),ref:g('ref'),note:g('note')});
     if(out.breakfast!=='paid')out.bfCost=0;
@@ -768,7 +954,7 @@ function readForm(){
     if(!out.depDate)return 'Pick the departure date.';
     if(out.arrTime&&out.depTime&&localTs(out.arrDate,out.arrTime)<localTs(out.depDate,out.depTime)&&!out.durMin)return 'Arrival is before departure. Check the dates or set the travel time.';
   }else{
-    Object.assign(out,{name:g('name'),date:g('date'),time:g('time'),place:g('place'),durMin:(+g('dur_h'))*60+(+g('dur_m')),cost:num(g('cost')),note:g('note')});
+    Object.assign(out,{name:g('name'),date:g('date'),time:g('time'),place:g('place'),durMin:(+g('dur_h'))*60+(+g('dur_m')),cost:num(g('cost')),ref:g('ref'),note:g('note')});
     if(!out.name)return 'Add the activity name.';
     if(!out.date)return 'Pick the date.';
   }
@@ -805,7 +991,7 @@ function openSettings(){
   let h='<h2>'+I('gear')+'Trip settings<button class="iconbtn x" data-act="closeSheet" aria-label="Close">'+I('x')+'</button></h2>'+
     '<div class="sec" style="border-top:0;padding-top:0">'+fld('setTrip','Trip name','',inp('setTrip',s.tripName,'text','placeholder="e.g. Greece 2026"'))+fld('setCur','Currency','wallet',sel('setCur',CUR.map(c=>[c,c]),s.currency||'EUR'))+'<div class="btns"><button class="btn primary" data-act="saveSettings">Save</button></div></div>'+
     '<div class="sec"><h3>Reminders</h3>'+reminderHelp()+'</div>'+
-    '<div class="sec"><h3>Backup</h3><div class="hint">Copy your trip to a file, or load one back.</div><div class="btns"><button class="btn" data-act="export">'+I('dl')+'Save backup</button><label class="btn" for="importFile" style="cursor:pointer">'+I('up')+'Load backup</label></div><input type="file" id="importFile" accept=".json,application/json" hidden></div>'+
+    '<div class="sec"><h3>Backup</h3><div class="hint">Copy your trip and tickets to a file, or load one back.</div><div class="btns"><button class="btn" data-act="export">'+I('dl')+'Save backup</button><label class="btn" for="importFile" style="cursor:pointer">'+I('up')+'Load backup</label></div><input type="file" id="importFile" accept=".json,application/json" hidden></div>'+
     '<div class="sec"><h3>Import from Excel</h3><div class="hint">Fill in the LuTrex Excel template, then load it here. You can check everything before it is added.</div><div class="btns"><a class="btn" href="LuTrex-template.xlsx" download="LuTrex-template.xlsx">'+I('dl')+'Get template</a><label class="btn primary" for="xlsxFile" style="cursor:pointer">'+I('up')+'Import Excel</label></div><input type="file" id="xlsxFile" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" hidden></div>'+
     '<div class="sec"><h3>Screen info (for fixing layout)</h3><div class="hint tn" style="font-family:ui-monospace,monospace;font-size:11px;line-height:1.5;white-space:pre-wrap">'+esc(screenInfo())+'</div></div>'+
     '<div class="sec"><h3>Trip data</h3><div class="btns"><button class="btn" data-act="example">Load example trip</button><button class="btn danger" data-act="askClear">Delete all</button></div><div id="clearArea"></div>'+
@@ -968,7 +1154,7 @@ function screenInfo(){
     'visible: '+(vv?Math.round(vv.width)+' x '+Math.round(vv.height)+' (top '+Math.round(vv.offsetTop)+')':'?')+'\n'+
     'safe area: top '+ins[0]+'  bottom '+ins[1]+'\n'+
     'app box: '+Math.round(app.top)+' to '+Math.round(app.bottom)+'   tab bar '+Math.round(tabs.top)+' to '+Math.round(tabs.bottom)+'\n'+
-    'status bar style: '+(((document.querySelector('meta[name=apple-mobile-web-app-status-bar-style]')||{}).content)||'?')+'   version 10';
+    'status bar style: '+(((document.querySelector('meta[name=apple-mobile-web-app-status-bar-style]')||{}).content)||'?')+'   version 11';
 }
 /* ---------- export ---------- */
 function icsText(){
@@ -1091,23 +1277,30 @@ document.addEventListener('click',async ev=>{
   const idEl=ev.target.closest('[data-id]');
   if(a){
     const act=a.dataset.act;
+    if(act==='tkShow'){const it=state.items.find(x=>x.id===a.dataset.tid);if(it)showTickets(it);return;}
+    if(act==='tkOpen'){const tid=a.dataset.tk;const pool=(state.form?state.form.item.tickets||[]:[]).concat(state.tkSheetItem?state.tkSheetItem.tickets||[]:[]);const t=pool.find(z=>z.id===tid);if(t)openTicket(t);return;}
+    if(act==='tkRemove'){if(!state.form)return;state.form.item.tickets=(state.form.item.tickets||[]).filter(z=>z.id!==a.dataset.tk);$('#tkList').innerHTML=tkListHtml(state.form.item.tickets,true);toast('Removed. Tap Save to confirm.');return;}
+    if(act==='tkEdit'){const it=state.items.find(x=>x.id===a.dataset.tid);closeSheet();if(it)openForm(it,false);return;}
+    if(act==='closeViewer'){closeViewer();return;}
+    if(act==='vZoom'){const b=$('#vbody');if(b)b.classList.toggle('zoom');return;}
+    if(act==='vShare'){await shareTicket();return;}
     if(act==='closeSheet'){if(ev.target===a||a.classList.contains('x')||a.closest('.x'))closeSheet();return;}
     if(act==='add'){state.prevTab=state.tab;state.form=null;goTab('add');return;}
     if(act==='addkind'){openForm(newItem(a.dataset.kind),true);return;}
-    if(act==='formBack'){state.form=null;goTab(state.prevTab||'schedule');return;}
+    if(act==='formBack'){state.form=null;goTab(state.prevTab||'schedule');gcFiles();return;}
     if(act==='jump'){scrollFocus(a.dataset.day);return;}
     if(act==='costday'){state.openCostDay=state.openCostDay===a.dataset.day?null:a.dataset.day;render();return;}
     if(act==='askDelete'){$('#delArea').innerHTML='<div class="confirm">Delete this item?<button type="button" class="btn small danger" data-act="doDelete">Delete</button><button type="button" class="btn small" data-act="cancelDelete">Keep</button></div>';return;}
     if(act==='cancelDelete'){$('#delArea').innerHTML='<div class="btns"><button type="button" class="btn danger" data-act="askDelete">Delete</button></div>';return;}
-    if(act==='doDelete'){const x=state.form.item,back=kindTab(x.kind);try{await store.remove(x.id);toast('Deleted');}catch(e){toast('Could not delete. Try again.');return;}state.form=null;goTab(back,itemDay(x));return;}
+    if(act==='doDelete'){const x=state.form.item,back=kindTab(x.kind);try{await store.remove(x.id);toast('Deleted');}catch(e){toast('Could not delete. Try again.');return;}state.form=null;goTab(back,itemDay(x));gcFiles();return;}
     if(act==='example'){closeSheet();const keep=state.items.filter(x=>!x.example);try{await store.replaceAll(keep.concat(exampleTrip()),state.settings.tripName?null:{tripName:'Example: Greece'});}catch(e){toast('Could not load the example');return;}state.tab='schedule';render(true);toast('Example trip loaded');return;}
     if(act==='clearExamples'){try{await store.replaceAll(state.items.filter(x=>!x.example),state.settings.tripName==='Example: Greece'?{tripName:''}:null);}catch(e){toast('Could not remove it');return;}render(true);toast('Example removed');return;}
     if(act==='askClear'){$('#clearArea').innerHTML='<div class="confirm" style="margin-top:8px">Delete every item in this trip?<button class="btn small danger" data-act="doClear">Delete all</button><button class="btn small" data-act="cancelClear">Keep</button></div>';return;}
     if(act==='cancelClear'){$('#clearArea').innerHTML='';return;}
-    if(act==='doClear'){try{await store.replaceAll([],null);}catch(e){toast('Could not delete');return;}closeSheet();render(true);toast('Trip cleared');return;}
+    if(act==='doClear'){try{await store.replaceAll([],null);}catch(e){toast('Could not delete');return;}closeSheet();render(true);toast('Trip cleared');gcFiles();return;}
     if(act==='saveSettings'){state.settings.tripName=$('#setTrip').value.trim();state.settings.currency=$('#setCur').value;try{await store.saveSettings();}catch(e){toast('Could not save');return;}closeSheet();render();toast('Saved');return;}
     if(act==='ics'){if(!state.items.length){toast('Add something first');return;}await saveFile((state.settings.tripName||'LuTrex trip').replace(/[^\w\- ]+/g,'').trim()+'.ics',icsText(),'text/calendar');return;}
-    if(act==='export'){await saveFile('lutrex-backup-'+todayStr()+'.json',JSON.stringify({app:'LuTrex',version:1,settings:state.settings,items:state.items},null,1),'application/json');return;}
+    if(act==='export'){const b=await backupText();await saveFile('lutrex-backup-'+todayStr()+'.json',b.text,'application/json');if(b.n)toast('Backup includes '+b.n+' ticket'+(b.n===1?'':'s'));return;}
     if(act==='impAdd'){await doImport(false);return;}
     if(act==='impReplace'){await doImport(true);return;}
     if(act==='notify'){try{const p=await Notification.requestPermission();toast(p==='granted'?'Alerts on':'Alerts are off');}catch(e){}openReminders();return;}
@@ -1125,7 +1318,7 @@ document.addEventListener('submit',async ev=>{
   err.hidden=true;
   try{await store.save(r);}catch(e){err.textContent='Could not save. Check your connection and try again.';err.hidden=false;return;}
   toast(state.form.isNew?'Added':'Saved');
-  state.form=null;goTab(kindTab(r.kind),itemDay(r));
+  state.form=null;goTab(kindTab(r.kind),itemDay(r));gcFiles();
 });
 document.addEventListener('change',ev=>{
   const t=ev.target;
@@ -1138,13 +1331,15 @@ document.addEventListener('change',ev=>{
     })();
     return;
   }
+  if(t.id==='tkFile'&&t.files&&t.files.length){const list=[...t.files];t.value='';addTicketFiles(list);return;}
   if(t.id==='importFile'&&t.files&&t.files[0]){
     const fr=new FileReader();
     fr.onload=async()=>{
       try{const d=JSON.parse(fr.result);if(!d||!Array.isArray(d.items))throw 0;
         const items=d.items.filter(x=>x&&['stay','travel','activity'].includes(x.kind));
+        if(Array.isArray(d.files)){for(const f of d.files){if(f&&f.id&&typeof f.data==='string'){try{await files.put({id:String(f.id),name:String(f.name||'Ticket'),type:String(f.type||''),data:b64ToBuf(f.data)});}catch(e){}}}}
         await store.replaceAll(items,d.settings&&typeof d.settings==='object'?{tripName:String(d.settings.tripName||''),currency:CUR.includes(d.settings.currency)?d.settings.currency:'EUR'}:null);
-        closeSheet();state.tab='schedule';render(true);toast('Loaded '+items.length+' items');
+        closeSheet();state.tab='schedule';render(true);toast('Loaded '+items.length+' items');gcFiles();
       }catch(e){toast('That file isn\u2019t a LuTrex backup');}
     };
     fr.readAsText(t.files[0]);return;

@@ -16,3 +16,6 @@ Settings → Save backup / Load backup moves your trip between the preview on cl
 
 ## Import from Excel
 Settings → **Get template** downloads `LuTrex-template.xlsx` (tabs: Accommodation, Travel, Activities). Fill it in (delete the grey EXAMPLE rows), then Settings → **Import Excel**. LuTrex lists any rows with problems and lets you **Add to my trip** or **Replace my trip**. Excel reading uses SheetJS (`xlsx.mini.min.js`, bundled so it works offline).
+
+## Tickets
+Every accommodation, travel and activity has a **Tickets** section: add PDFs, screenshots or photos, plus an optional ticket link. Files are kept on the phone (IndexedDB) and are included in Save backup. A green ticket badge on an item opens the ticket straight away. PDFs are shown with PDF.js (`pdf.min.js`, `pdf.worker.min.js`, Apache-2.0, see `pdfjs-LICENSE.txt`), bundled so tickets open offline.
