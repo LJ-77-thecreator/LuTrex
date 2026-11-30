@@ -42,6 +42,8 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 
 #app{height:100%;display:flex;flex-direction:column;max-width:560px;margin:0 auto;padding-top:env(safe-area-inset-top,0px)}
 .top{flex:none;display:flex;align-items:center;gap:10px;padding-block:10px 8px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));border-bottom:1px solid var(--line)}
+/* iPhone home-screen app: iOS softly blurs the top edge of the app, so keep the header clear of it */
+@media (display-mode: standalone){.top{padding-top:24px}}
 .logo{display:flex;align-items:center;gap:7px;min-width:0;flex:1}
 .logo svg{width:28px;height:28px;flex:none}
 .word{font-family:var(--f-display);font-weight:700;font-size:21px;letter-spacing:-.6px;line-height:1}
@@ -963,7 +965,7 @@ function screenInfo(){
     'visible: '+(vv?Math.round(vv.width)+' x '+Math.round(vv.height)+' (top '+Math.round(vv.offsetTop)+')':'?')+'\n'+
     'safe area: top '+ins[0]+'  bottom '+ins[1]+'\n'+
     'app box: '+Math.round(app.top)+' to '+Math.round(app.bottom)+'   tab bar '+Math.round(tabs.top)+' to '+Math.round(tabs.bottom)+'\n'+
-    'status bar style: '+(((document.querySelector('meta[name=apple-mobile-web-app-status-bar-style]')||{}).content)||'?')+'   version 7';
+    'status bar style: '+(((document.querySelector('meta[name=apple-mobile-web-app-status-bar-style]')||{}).content)||'?')+'   version 8';
 }
 /* ---------- export ---------- */
 function icsText(){
