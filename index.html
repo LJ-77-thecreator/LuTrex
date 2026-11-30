@@ -194,7 +194,9 @@ a.btn{color:inherit;text-decoration:none}
 .btn.primary{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
 .btn.danger{color:var(--due)}
 .btn.small{flex:none;padding:9px 12px;font-size:13px}
-.back{display:flex;align-items:center;gap:4px;background:none;border:0;color:var(--muted);padding:0;font-size:14px}
+.formhead{position:sticky;top:0;z-index:3;background:var(--bg);border-bottom:1px solid var(--line)}
+.formhead .vhead{padding-block:6px 8px}
+.back{min-height:32px;display:flex;align-items:center;gap:4px;background:none;border:0;color:var(--muted);padding:0;font-size:14px}
 .durpick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
 .disabled-note{font-size:12px;color:var(--faint);padding:10px 11px;border:1px dashed var(--line);border-radius:10px}
 
@@ -690,7 +692,7 @@ function vForm(){
   const title=(f.isNew?'Add ':'Edit ')+(k==='stay'?'accommodation':k==='travel'?'travel':'activity');
   const color=k==='stay'?'var(--stay)':k==='travel'?(TT[x.type]||TT.flight).color:'var(--act)';
   const icon=k==='stay'?'bed':k==='travel'?(TT[x.type]||TT.flight).icon:'act';
-  let h='<div class="pad" style="padding-top:12px"><button class="back" data-act="formBack">'+I('left')+'Back</button></div>'+viewHead(title,icon,color)+'<form class="pad" id="form" novalidate>';
+  let h='<div class="formhead"><div class="pad" style="padding-top:10px"><button class="back" data-act="formBack">'+I('left')+'Back</button></div>'+viewHead(title,icon,color)+'</div><form class="pad" id="form" novalidate style="padding-top:12px">';
   const paidSeg=seg('paid',[[1,'Paid','yes','check'],[0,'Not paid','no','alert']],x.paid?1:0);
   const remindSel=(def)=>fld('remind','Reminder','bell',sel('remind',REMIND,x.remind==null?def:x.remind),'Goes into the calendar export');
   if(k==='stay'){
@@ -966,7 +968,7 @@ function screenInfo(){
     'visible: '+(vv?Math.round(vv.width)+' x '+Math.round(vv.height)+' (top '+Math.round(vv.offsetTop)+')':'?')+'\n'+
     'safe area: top '+ins[0]+'  bottom '+ins[1]+'\n'+
     'app box: '+Math.round(app.top)+' to '+Math.round(app.bottom)+'   tab bar '+Math.round(tabs.top)+' to '+Math.round(tabs.bottom)+'\n'+
-    'status bar style: '+(((document.querySelector('meta[name=apple-mobile-web-app-status-bar-style]')||{}).content)||'?')+'   version 9';
+    'status bar style: '+(((document.querySelector('meta[name=apple-mobile-web-app-status-bar-style]')||{}).content)||'?')+'   version 10';
 }
 /* ---------- export ---------- */
 function icsText(){
