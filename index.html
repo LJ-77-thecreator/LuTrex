@@ -20,11 +20,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap">
 <style>
-/* Layout: one-screen app. Black header with logo, scrolling middle, 6-slot tab bar. Day column left, item rows right. */
+/* Layout: one-screen app. Black header with logo, scrolling middle, 7-slot tab bar. Day column left, item rows right. */
 :root{
   --bg:#000000; --surface:#0c0e0c; --surface2:#151915; --line:#232823; --fg:#f1f4ef; --muted:#8c958b; --faint:#5b625a;
   --brand:#39ff14; --brand-ink:#041a00;
-  --stay:#3b8bff; --flight:#b06cff; --ferry:#ff8a2a; --taxi:#ffd21f; --train:#ff4fa3; --bus:#19d3d3; --other:#c0895a; --act:#2fd27a;
+  --stay:#3b8bff; --flight:#b06cff; --ferry:#ff8a2a; --taxi:#ffd21f; --train:#ff4fa3; --bus:#19d3d3; --other:#c0895a; --act:#2fd27a; --exp:#ffb020;
   --ok:#7ee36a; --due:#ff6b6b;
   --booking:#003580; --expedia:#fddb32; --expedia-ink:#191e3b;
   --f-display:"Space Grotesk",ui-sans-serif,system-ui,sans-serif;
@@ -138,7 +138,7 @@ main{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;o
 .tot .side .d b{color:var(--due)}
 .bar{display:flex;height:6px;border-radius:3px;overflow:hidden;margin-top:10px;background:var(--surface2)}
 .bar i{display:block;height:100%}
-.split{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px;font-size:12px}
+.split{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px;font-size:12px}
 .split div{display:flex;align-items:center;gap:4px;min-width:0;color:var(--muted)}
 .split b{color:var(--fg);font-weight:600}
 .split svg.i{width:14px;height:14px}
@@ -161,6 +161,20 @@ main{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;o
 .grp h4 svg.i{width:14px;height:14px}
 .li{display:flex;gap:8px;font-size:12px;color:var(--muted);padding:2px 0 2px 20px}
 .li span:first-child{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Expenses */
+.dayhead .dsum{margin-left:auto;font-family:var(--f-display);font-weight:700;font-size:14px;color:var(--fg)}
+.dayhead .tag + .dsum{margin-left:8px}
+.cats{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:8px;font-size:12px}
+.cats span{display:flex;align-items:center;gap:4px;color:var(--muted)}
+.cats b{color:var(--fg);font-weight:600}
+.cats svg.i{width:14px;height:14px}
+.amtbig{font-family:var(--f-display);font-size:28px!important;font-weight:700;padding-block:8px!important}
+.seg.catseg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.seg.catseg button{border-left:0;padding:10px 2px}
+.seg.catseg button:nth-child(3n+2),.seg.catseg button:nth-child(3n){border-left:1px solid var(--line)}
+.seg.catseg button:nth-child(n+4){border-top:1px solid var(--line)}
+.seg.catseg button.on{color:var(--c)}
 
 /* Add / forms */
 .types{display:grid;gap:10px;padding-block:6px 20px}
@@ -207,7 +221,7 @@ a.btn{color:inherit;text-decoration:none}
 .banner button{margin-left:auto;background:none;border:0;color:var(--brand);font-weight:600;font-size:12px;padding:2px}
 
 /* Tab bar */
-.tabs{flex:none;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-top:1px solid var(--line);background:var(--bg);padding-left:max(6px,env(safe-area-inset-left,0px));padding-right:max(6px,env(safe-area-inset-right,0px));padding-bottom:max(4px,calc(env(safe-area-inset-bottom,0px) - 14px))}
+.tabs{flex:none;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line);background:var(--bg);padding-left:max(6px,env(safe-area-inset-left,0px));padding-right:max(6px,env(safe-area-inset-right,0px));padding-bottom:max(4px,calc(env(safe-area-inset-bottom,0px) - 14px))}
 .tab{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 0 5px;border:0;background:none;color:var(--faint);font-size:10px;font-weight:500}
 .tab svg.i{width:22px;height:22px}
 .tab.on{color:var(--c,var(--brand))}
@@ -280,6 +294,9 @@ const P={
   bus:'<path d="M8 6v6M15 6v6M2 12h19.6"/><path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/>',
   route:'<circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/>',
   act:'<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/>',
+  cup:'<path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><path d="M6 2v2M10 2v2M14 2v2"/>',
+  bag:'<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>',
+  receipt:'<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/>',
   wallet:'<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
   check:'<path d="M20 6 9 17l-5-5"/>',
@@ -319,6 +336,7 @@ const TT={ /* travel types */
 };
 const VIA={booking:{label:'Booking.com',ch:'B.'},expedia:{label:'Expedia',ch:'E'},other:{label:'Other / direct',ch:'•'}};
 const REMIND=[[0,'No reminder'],[15,'15 min before'],[30,'30 min before'],[60,'1 h before'],[90,'1.5 h before'],[120,'2 h before'],[180,'3 h before'],[360,'6 h before'],[1440,'1 day before']];
+const EXC={food:{label:'Food',icon:'fork',color:'#ff8a2a'},drinks:{label:'Drinks',icon:'cup',color:'#19d3d3'},shop:{label:'Shopping',icon:'bag',color:'#ff4fa3'},transport:{label:'Transport',icon:'taxi',color:'#ffd21f'},fun:{label:'Tickets & fun',icon:'ticket',color:'#2fd27a'},other:{label:'Other',icon:'wallet',color:'#c0895a'}};
 const CUR=['EUR','USD','GBP','CZK','CHF','HUF','PLN','SEK','NOK','DKK'];
 
 /* ---------- helpers ---------- */
@@ -339,7 +357,7 @@ const num=v=>{const n=parseFloat(String(v==null?'':v).replace(',','.'));return i
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 function money(n,short){
   const c=state.settings.currency||'EUR';
-  try{return new Intl.NumberFormat(undefined,{style:'currency',currency:c,maximumFractionDigits:short||Math.round(n)===n?0:2,minimumFractionDigits:0}).format(n||0);}
+  try{return new Intl.NumberFormat(undefined,{style:'currency',currency:c,maximumFractionDigits:short||Math.round(n)===n?0:2,minimumFractionDigits:short||Math.round(n)===n?0:2}).format(n||0);}
   catch(e){return (n||0).toFixed(0)+' '+c;}
 }
 function countdown(ms){
@@ -461,7 +479,7 @@ async function addTicketFiles(list){
 }
 function tkListHtml(list,editable){
   list=list||[];
-  if(!list.length)return '<div class="hint">No ticket yet.</div>';
+  if(!list.length)return '<div class="hint">'+(state.form&&state.form.item.kind==='expense'?'No receipt yet.':'No ticket yet.')+'</div>';
   return list.map(t=>'<div class="tkitem"><button type="button" class="tkopen" data-act="tkOpen" data-tk="'+esc(t.id)+'">'+I(isPdf(t)?'file':isImg(t)?'img':'ticket')+'<span class="nm">'+esc(t.name)+'</span><small>'+(t.size?fmtSize(t.size):'')+'</small></button>'+
     (editable?'<button type="button" class="iconbtn" data-act="tkRemove" data-tk="'+esc(t.id)+'" aria-label="Remove ticket">'+I('x')+'</button>':'')+'</div>').join('');
 }
@@ -567,10 +585,12 @@ async function connect(){
 const stays=()=>state.items.filter(x=>x.kind==='stay');
 const travels=()=>state.items.filter(x=>x.kind==='travel');
 const acts=()=>state.items.filter(x=>x.kind==='activity');
+const expenses=()=>state.items.filter(x=>x.kind==='expense');
 function tripRange(){
   let a=null,b=null;
   const take=s=>{if(!s)return;if(!a||s<a)a=s;if(!b||s>b)b=s;};
   for(const x of state.items){
+    if(x.kind==='expense')continue;
     if(x.kind==='stay'){take(x.from);take(x.until);}
     else if(x.kind==='travel'){take(x.depDate);take(x.arrDate||x.depDate);}
     else take(x.date);
@@ -578,6 +598,7 @@ function tripRange(){
   return a?{from:a,to:b}:null;
 }
 function itemSpan(x){
+  if(x.kind==='expense')return null; // expenses never stretch the trip dates
   if(x.kind==='stay')return x.from?[x.from,x.until&&x.until>x.from?x.until:x.from]:null;
   if(x.kind==='travel')return x.depDate?[x.depDate,x.arrDate&&x.arrDate>x.depDate?x.arrDate:x.depDate]:null;
   return x.date?[x.date,x.date]:null;
@@ -654,6 +675,7 @@ function costsByDay(){
   }
   for(const x of travels()){const t=TT[x.type]||TT.other;add(x.depDate,'travel',t.label+' '+(x.from||'')+' \u2192 '+(x.to||''),num(x.cost),!!x.paid,t.color,t.icon);}
   for(const a of acts())add(a.date,'activity',a.name||'Activity',num(a.cost),!!a.paid,'var(--act)','act');
+  for(const e of expenses())add(e.date,'expense',e.name||(EXC[e.cat]||EXC.other).label,num(e.cost),true,'var(--exp)','receipt');
   return map;
 }
 
@@ -799,14 +821,14 @@ function vActs(){
 }
 
 function vCosts(){
-  const map=costsByDay(),days=tripDays();
-  let total=0,paid=0;const by={stay:0,travel:0,activity:0};
+  const map=costsByDay(),days=[...new Set(tripDays().concat(expenses().map(e=>e.date).filter(Boolean)))].sort();
+  let total=0,paid=0;const by={stay:0,travel:0,activity:0,expense:0};
   for(const d in map)for(const c of map[d]){total+=c.amount;by[c.type]+=c.amount;if(c.paid)paid+=c.amount;}
   const pct=k=>total?(by[k]/total*100).toFixed(1):0;
   let h='<div class="totals pad"><div class="tot"><div><div class="k">Total trip cost</div><div class="v tn">'+esc(money(total,true))+'</div></div>'+
     '<div class="side tn"><span>Paid <b>'+esc(money(paid,true))+'</b></span><span class="d">To pay <b>'+esc(money(total-paid,true))+'</b></span></div></div>'+
-    '<div class="bar"><i style="width:'+pct('stay')+'%;background:var(--stay)"></i><i style="width:'+pct('travel')+'%;background:var(--flight)"></i><i style="width:'+pct('activity')+'%;background:var(--act)"></i></div>'+
-    '<div class="split tn"><div style="color:var(--stay)">'+I('bed')+'<b>'+esc(money(by.stay,true))+'</b></div><div style="color:var(--flight)">'+I('route')+'<b>'+esc(money(by.travel,true))+'</b></div><div style="color:var(--act)">'+I('act')+'<b>'+esc(money(by.activity,true))+'</b></div></div></div>';
+    '<div class="bar"><i style="width:'+pct('stay')+'%;background:var(--stay)"></i><i style="width:'+pct('travel')+'%;background:var(--flight)"></i><i style="width:'+pct('activity')+'%;background:var(--act)"></i><i style="width:'+pct('expense')+'%;background:var(--exp)"></i></div>'+
+    '<div class="split tn"><div style="color:var(--stay)">'+I('bed')+'<b>'+esc(money(by.stay,true))+'</b></div><div style="color:var(--flight)">'+I('route')+'<b>'+esc(money(by.travel,true))+'</b></div><div style="color:var(--act)">'+I('act')+'<b>'+esc(money(by.activity,true))+'</b></div><div style="color:var(--exp)">'+I('receipt')+'<b>'+esc(money(by.expense,true))+'</b></div></div></div>';
   if(!days.length)return h+emptyState();
   h+='<div class="pad">';
   for(const day of days){
@@ -820,7 +842,7 @@ function vCosts(){
     h+='<div class="cday'+(open?' open':'')+'"><button data-act="costday" data-day="'+day+'" aria-expanded="'+open+'"><div class="dc"><div class="w">'+p.w+'</div><div class="d tn">'+p.d+'</div><div class="w">'+p.m+'</div></div>'+
       '<div class="picts">'+(picts.join('')||'<span style="color:var(--faint);font-size:12px">no costs</span>')+'</div><div class="amt tn">'+(sum?esc(money(sum,true)):'<span style="color:var(--faint)">\u2013</span>')+'</div><span class="chev">'+I('right')+'</span></button><div class="cdet">';
     if(open){
-      const groups=[['stay','Accommodation','bed','var(--stay)'],['travel','Travel','route','var(--flight)'],['activity','Activities','act','var(--act)']];
+      const groups=[['stay','Accommodation','bed','var(--stay)'],['travel','Travel','route','var(--flight)'],['activity','Activities','act','var(--act)'],['expense','Expenses','receipt','var(--exp)']];
       let any=false;
       for(const [k,lab,ic,col] of groups){
         const g=list.filter(c=>c.type===k);if(!g.length)continue;any=true;
@@ -835,12 +857,38 @@ function vCosts(){
   return h+'</div><div class="pad hint" style="padding-block:12px 24px">Accommodation is split per night. Paid breakfast counts as to pay on the morning it\u2019s served.</div>';
 }
 
+function vExp(){
+  const days=tripDays();
+  const list=expenses().slice().sort((a,b)=>((b.date||'')+(b.time||'')).localeCompare((a.date||'')+(a.time||''))||(b.updated||0)-(a.updated||0));
+  let h=viewHead('Expenses','receipt','var(--exp)','<button class="btn small" data-act="addkind" data-kind="expense" aria-label="Add expense">'+I('plus')+'</button>');
+  if(!list.length)return h+'<div class="emptystate pad"><h2>No expenses yet</h2><p>Write down what you spend on the trip: food, drinks, shopping, tips. LuTrex adds it up.</p><button class="btn primary" data-act="addkind" data-kind="expense" style="width:100%;max-width:320px">'+I('plus')+'Add expense</button></div>';
+  let total=0,card=0,cash=0;const by={};const byDay={};
+  for(const e of list){const a=num(e.cost);total+=a;if(e.pay==='cash')cash+=a;else card+=a;const c=EXC[e.cat]?e.cat:'other';by[c]=(by[c]||0)+a;byDay[e.date]=(byDay[e.date]||0)+a;}
+  const cats=Object.keys(EXC).filter(k=>by[k]);
+  h+='<div class="totals pad"><div class="tot"><div><div class="k">Spent so far</div><div class="v tn">'+esc(money(total,true))+'</div></div>'+
+    '<div class="side tn"><span>Card <b>'+esc(money(card,true))+'</b></span><span>Cash <b>'+esc(money(cash,true))+'</b></span></div></div>'+
+    '<div class="bar">'+cats.map(k=>'<i style="width:'+(total?by[k]/total*100:0).toFixed(1)+'%;background:'+EXC[k].color+'"></i>').join('')+'</div>'+
+    '<div class="cats tn">'+cats.map(k=>'<span style="color:'+EXC[k].color+'">'+I(EXC[k].icon)+'<b>'+esc(money(by[k],true))+'</b></span>').join('')+'</div></div>';
+  let cur=null;
+  for(const e of list){
+    if(e.date!==cur){if(cur!==null)h+='</div>';cur=e.date;h+=(e.date?dayHead(e.date,days,'<span class="dsum tn">'+esc(money(byDay[e.date]||0))+'</span>'):'<div class="dayhead pad"><b>No date</b></div>')+'<div class="pad">';}
+    const c=EXC[e.cat]||EXC.other;
+    h+='<button class="act" data-id="'+e.id+'">'+icoBox(c.icon,c.color)+'<div class="body">'+
+      '<div class="l1"><span class="grow">'+esc(e.name||c.label)+'</span>'+tkChip(e)+'</div>'+
+      '<div class="l2"><span class="mini" style="color:'+c.color+'">'+esc(c.label)+'</span><span class="mini">'+(e.pay==='cash'?'Cash':'Card')+'</span>'+(e.time?'<span class="mini time">'+I('clock')+esc(e.time)+'</span>':'')+'<span class="grow"></span></div>'+
+      (e.note?'<div class="l2"><span class="grow" style="color:var(--muted)">'+esc(e.note)+'</span></div>':'')+'</div>'+
+      '<div class="cost">'+esc(money(num(e.cost)))+'</div></button>';
+  }
+  return h+'</div><div style="height:24px"></div>';
+}
+
 function vAdd(){
   if(state.form)return vForm();
   return viewHead('Add to trip')+'<div class="types pad">'+
     '<button class="tcard" data-act="addkind" data-kind="stay">'+icoBox('bed','var(--stay)')+'<div><b>Accommodation</b><small>Hotel, apartment, room</small></div></button>'+
     '<button class="tcard" data-act="addkind" data-kind="travel">'+icoBox('flight','var(--flight)')+'<div><b>Travel</b><small>Flight, ferry, taxi, train, bus</small></div></button>'+
     '<button class="tcard" data-act="addkind" data-kind="activity">'+icoBox('act','var(--act)')+'<div><b>Activity</b><small>Tour, museum, hike, dinner</small></div></button>'+
+    '<button class="tcard" data-act="addkind" data-kind="expense">'+icoBox('receipt','var(--exp)')+'<div><b>Expense</b><small>Food, drinks, shopping, tips</small></div></button>'+
   '</div>';
 }
 
@@ -862,9 +910,9 @@ function defaultDay(){
 }
 function vForm(){
   const f=state.form,x=f.item,k=x.kind;
-  const title=(f.isNew?'Add ':'Edit ')+(k==='stay'?'accommodation':k==='travel'?'travel':'activity');
-  const color=k==='stay'?'var(--stay)':k==='travel'?(TT[x.type]||TT.flight).color:'var(--act)';
-  const icon=k==='stay'?'bed':k==='travel'?(TT[x.type]||TT.flight).icon:'act';
+  const title=(f.isNew?'Add ':'Edit ')+(k==='stay'?'accommodation':k==='travel'?'travel':k==='expense'?'expense':'activity');
+  const color=k==='stay'?'var(--stay)':k==='travel'?(TT[x.type]||TT.flight).color:k==='expense'?'var(--exp)':'var(--act)';
+  const icon=k==='stay'?'bed':k==='travel'?(TT[x.type]||TT.flight).icon:k==='expense'?'receipt':'act';
   let h='<div class="formhead"><div class="pad" style="padding-top:10px"><button class="back" data-act="formBack">'+I('left')+'Back</button></div>'+viewHead(title,icon,color)+'</div><form class="pad" id="form" novalidate style="padding-top:12px">';
   const paidSeg=seg('paid',[[1,'Paid','yes','check'],[0,'Not paid','no','alert']],x.paid?1:0);
   const remindSel=(def)=>fld('remind','Reminder','bell',sel('remind',REMIND,x.remind==null?def:x.remind),'Goes into the calendar export');
@@ -896,6 +944,14 @@ function vForm(){
       tkField(x)+
       remindSel((TT[x.type]||TT.flight).remind)+
       fld('info','Additional info','',  '<textarea id="info" name="info" placeholder="Terminal, gate, luggage, pickup point\u2026">'+val(x.info)+'</textarea>');
+  }else if(k==='expense'){
+    h+=fld('cost','Amount ('+esc(state.settings.currency||'EUR')+')','wallet',inp('cost',x.cost,'number','inputmode="decimal" step="0.01" min="0" placeholder="0" class="amtbig"'))+
+      fld('name','What','',inp('name',x.name,'text','autocomplete="off" placeholder="e.g. Lunch, souvenirs, tip"'))+
+      '<div class="f"><div class="lab">Category</div><div class="seg catseg" role="radiogroup" data-seg="cat">'+Object.keys(EXC).map(c=>{const on=(x.cat||'food')===c;return '<button type="button" role="radio" aria-checked="'+on+'" class="'+(on?'on':'')+'" style="--c:'+EXC[c].color+'" data-v="'+c+'">'+I(EXC[c].icon)+EXC[c].label+'</button>';}).join('')+'</div></div>'+
+      '<div class="two">'+fld('date','Date','cal',inp('date',x.date,'date'))+fld('time','Time','clock',inp('time',x.time,'time'))+'</div>'+
+      '<div class="f"><div class="lab">Paid with</div>'+seg('pay',[['card','Card','',''],['cash','Cash','','']],x.pay||'card')+'</div>'+
+      tkField(x,'Receipt','Photo or PDF of the receipt. Kept on this phone.')+
+      fld('note','Notes','',  '<textarea id="note" name="note" placeholder="Optional">'+val(x.note)+'</textarea>');
   }else{
     h+=fld('name','Activity','act',inp('name',x.name,'text','autocomplete="off" placeholder="What"'))+
       '<div class="two">'+fld('date','Date','cal',inp('date',x.date,'date'))+fld('time','Time','clock',inp('time',x.time,'time'))+'</div>'+
@@ -912,17 +968,18 @@ function vForm(){
   if(!f.isNew)h+='<div id="delArea"><div class="btns"><button type="button" class="btn danger" data-act="askDelete">Delete</button></div></div>';
   return h+'</form>';
 }
-function tkField(x){
-  return '<div class="f"><div class="lab">'+I('ticket')+'Tickets</div><div class="tklist" id="tkList">'+tkListHtml(x.tickets,true)+'</div>'+
-    '<div class="btns"><label class="btn" for="tkFile" style="cursor:pointer">'+I('plus')+'Add ticket</label></div>'+
+function tkField(x,label,hint){
+  return '<div class="f"><div class="lab">'+I(label?'receipt':'ticket')+(label||'Tickets')+'</div><div class="tklist" id="tkList">'+tkListHtml(x.tickets,true)+'</div>'+
+    '<div class="btns"><label class="btn" for="tkFile" style="cursor:pointer">'+I('plus')+(label?'Add '+label.toLowerCase():'Add ticket')+'</label></div>'+
     '<input type="file" id="tkFile" accept="image/*,application/pdf,.pdf" multiple hidden>'+
-    '<div class="hint">PDF, screenshot or photo. Kept on this phone.</div></div>'+
-    fld('tkLink','Ticket link','link',inp('tkLink',x.tkLink,'url','autocomplete="off" inputmode="url" autocapitalize="off" placeholder="Optional, e.g. app or e-mail link"'));
+    '<div class="hint">'+(hint||'PDF, screenshot or photo. Kept on this phone.')+'</div></div>'+
+    (label?'':fld('tkLink','Ticket link','link',inp('tkLink',x.tkLink,'url','autocomplete="off" inputmode="url" autocapitalize="off" placeholder="Optional, e.g. app or e-mail link"')));
 }
 function newItem(kind){
   const d=defaultDay();
   if(kind==='stay')return {kind,name:'',city:'',from:d,until:addDays(d,1),paid:false,cost:'',breakfast:'none',bfCost:'',checkIn:'15:00',checkOut:'11:00',via:'booking'};
   if(kind==='travel')return {kind,type:'flight',from:'',to:'',company:'',depDate:d,depTime:'',arrDate:d,arrTime:'',paid:false,cost:''};
+  if(kind==='expense')return {kind,name:'',cat:'food',date:todayStr(),time:'',cost:'',pay:'card',paid:true};
   return {kind,name:'',date:d,time:'',place:'',durMin:0,cost:'',paid:false};
 }
 function openForm(item,isNew){
@@ -935,8 +992,8 @@ function readForm(){
   const g=id=>{const el=form.querySelector('#'+id);return el?el.value.trim():undefined;};
   const segv=n=>{const b=form.querySelector('[data-seg="'+n+'"] .on');return b?b.dataset.v:null;};
   const out=Object.assign({},x);
-  out.paid=segv('paid')==='1';
-  out.remind=+g('remind');
+  out.paid=x.kind==='expense'?true:segv('paid')==='1';
+  if(x.kind==='expense')delete out.remind;else out.remind=+g('remind');
   out.tkLink=safeLink(g('tkLink'));if(!out.tkLink)delete out.tkLink;
   if(!(out.tickets&&out.tickets.length))delete out.tickets;
   if(x.kind==='stay'){
@@ -953,6 +1010,11 @@ function readForm(){
     if(!out.from||!out.to)return 'Add where you depart from and arrive to.';
     if(!out.depDate)return 'Pick the departure date.';
     if(out.arrTime&&out.depTime&&localTs(out.arrDate,out.arrTime)<localTs(out.depDate,out.depTime)&&!out.durMin)return 'Arrival is before departure. Check the dates or set the travel time.';
+  }else if(x.kind==='expense'){
+    const raw=g('cost');
+    Object.assign(out,{name:g('name'),cat:segv('cat')||'other',date:g('date'),time:g('time'),cost:num(raw),pay:segv('pay')||'card',note:g('note')});
+    if(!raw||!(num(raw)>0))return 'Add the amount.';
+    if(!out.date)return 'Pick the date.';
   }else{
     Object.assign(out,{name:g('name'),date:g('date'),time:g('time'),place:g('place'),durMin:(+g('dur_h'))*60+(+g('dur_m')),cost:num(g('cost')),ref:g('ref'),note:g('note')});
     if(!out.name)return 'Add the activity name.';
@@ -961,7 +1023,7 @@ function readForm(){
   delete out.example;
   return out;
 }
-const kindTab=k=>k==='stay'?'stays':k==='travel'?'travel':'acts';
+const kindTab=k=>k==='stay'?'stays':k==='travel'?'travel':k==='expense'?'exp':'acts';
 const itemDay=x=>x.kind==='stay'?x.from:x.kind==='travel'?x.depDate:x.date;
 
 /* ---------- sheets ---------- */
@@ -1127,7 +1189,7 @@ function openImportResult(res){
   if(past.length)h+='<div class="banner" style="margin:10px 0">'+I('alert')+'<span>'+past.length+' item'+(past.length===1?' is':'s are')+' dated in the past. Check the year: '+esc(past.slice(0,4).map(x=>itemTitle(x)+' ('+itemSpan(x)[0].split('-').reverse().join('.')+')').join(', '))+(past.length>4?'\u2026':'')+'</span></div>';
   if(n){
     h+='<div class="btns"><button class="btn primary" data-act="impAdd">'+I('plus')+'Add to my trip</button><button class="btn" data-act="impReplace">Replace my trip</button></div>';
-    if(state.items.length)h+='<div class="hint">“Replace” deletes the '+state.items.length+' item'+(state.items.length===1?'':'s')+' now in LuTrex first.</div>';
+    {const nr=state.items.filter(x=>x.kind!=='expense').length;if(nr)h+='<div class="hint">“Replace” deletes the '+nr+' item'+(nr===1?'':'s')+' now in LuTrex first (your expenses stay).</div>';}
   }
   state.pendingImport=n?res.items:null;$('#toastHost').innerHTML='';
   sheet(h);
@@ -1135,7 +1197,7 @@ function openImportResult(res){
 async function doImport(replace){
   const list=state.pendingImport;if(!list)return;state.pendingImport=null;
   try{
-    if(replace){await store.replaceAll(list.map(x=>Object.assign({},x)),null);}
+    if(replace){await store.replaceAll(state.items.filter(x=>x.kind==='expense').concat(list.map(x=>Object.assign({},x))),null);}
     else if(store.mode==='db'){for(const x of list)await store.save(Object.assign({},x));}
     else{const now=Date.now();state.items=state.items.concat(list.map(x=>Object.assign({},x,{id:uid(),updated:now})));store.writeLocal();}
   }catch(e){toast('Could not import. Try again.');return;}
@@ -1154,7 +1216,7 @@ function screenInfo(){
     'visible: '+(vv?Math.round(vv.width)+' x '+Math.round(vv.height)+' (top '+Math.round(vv.offsetTop)+')':'?')+'\n'+
     'safe area: top '+ins[0]+'  bottom '+ins[1]+'\n'+
     'app box: '+Math.round(app.top)+' to '+Math.round(app.bottom)+'   tab bar '+Math.round(tabs.top)+' to '+Math.round(tabs.bottom)+'\n'+
-    'status bar style: '+(((document.querySelector('meta[name=apple-mobile-web-app-status-bar-style]')||{}).content)||'?')+'   version 11';
+    'status bar style: '+(((document.querySelector('meta[name=apple-mobile-web-app-status-bar-style]')||{}).content)||'?')+'   version 12';
 }
 /* ---------- export ---------- */
 function icsText(){
@@ -1217,7 +1279,11 @@ function exampleTrip(){
     E({kind:'activity',name:'Sea kayak tour',date:'2026-12-15',time:'10:00',place:'Agios Prokopios beach',durMin:180,cost:55,paid:true}),
     E({kind:'activity',name:'Portara sunset',date:'2026-12-15',time:'16:30',place:'Portara, Naxos',durMin:60,cost:0,paid:true}),
     E({kind:'travel',type:'flight',from:'Naxos',to:'Athens',company:'Sky Express GQ 251',depDate:'2026-12-16',depTime:'09:15',arrDate:'2026-12-16',arrTime:'10:00',paid:true,cost:85}),
-    E({kind:'travel',type:'flight',from:'Athens',to:'Vienna',company:'Aegean A3 860',depDate:'2026-12-16',depTime:'13:30',arrDate:'2026-12-16',arrTime:'14:45',durMin:135,paid:true,cost:0,info:'Return leg of the Vienna ticket'})
+    E({kind:'travel',type:'flight',from:'Athens',to:'Vienna',company:'Aegean A3 860',depDate:'2026-12-16',depTime:'13:30',arrDate:'2026-12-16',arrTime:'14:45',durMin:135,paid:true,cost:0,info:'Return leg of the Vienna ticket'}),
+    E({kind:'expense',name:'Souvlaki lunch',cat:'food',date:'2026-12-10',time:'13:10',cost:24.5,pay:'card',paid:true}),
+    E({kind:'expense',name:'Freddo espresso',cat:'drinks',date:'2026-12-11',time:'08:30',cost:4.2,pay:'cash',paid:true}),
+    E({kind:'expense',name:'Olive oil & soap',cat:'shop',date:'2026-12-11',time:'17:40',cost:31,pay:'card',paid:true}),
+    E({kind:'expense',name:'ATV rental',cat:'transport',date:'2026-12-13',time:'10:00',cost:35,pay:'cash',paid:true})
   ];
 }
 
@@ -1242,7 +1308,7 @@ function setupLocalNotifications(){
 }
 
 /* ---------- render ---------- */
-const TABS=[['schedule','Plan','cal','var(--brand)'],['stays','Stay','bed','var(--stay)'],['travel','Travel','flight','var(--flight)'],['acts','Do','act','var(--act)'],['costs','Costs','wallet','var(--brand)'],['add','Add','plus','var(--brand)']];
+const TABS=[['schedule','Plan','cal','var(--brand)'],['stays','Stay','bed','var(--stay)'],['travel','Travel','flight','var(--flight)'],['acts','Do','act','var(--act)'],['costs','Costs','wallet','var(--brand)'],['exp','Spent','receipt','var(--exp)'],['add','Add','plus','var(--brand)']];
 function render(scrollToFocus){
   $('#tripName').textContent=state.settings.tripName||'';
   $('#bellBtn').innerHTML=I('bell');$('#setBtn').innerHTML=I('gear');
@@ -1252,7 +1318,7 @@ function render(scrollToFocus){
   // keep form values when re-rendering on remote updates while a form is open
   if(state.tab==='add'&&state.form&&$('#form')&&!scrollToFocus)return;
   const keep=v.scrollTop;
-  v.innerHTML=state.tab==='schedule'?vSchedule():state.tab==='stays'?vStays():state.tab==='travel'?vTravel():state.tab==='acts'?vActs():state.tab==='costs'?vCosts():vAdd();
+  v.innerHTML=state.tab==='schedule'?vSchedule():state.tab==='stays'?vStays():state.tab==='travel'?vTravel():state.tab==='acts'?vActs():state.tab==='costs'?vCosts():state.tab==='exp'?vExp():vAdd();
   if(scrollToFocus)scrollFocus();else v.scrollTop=keep;
 }
 function scrollFocus(day){
@@ -1336,7 +1402,7 @@ document.addEventListener('change',ev=>{
     const fr=new FileReader();
     fr.onload=async()=>{
       try{const d=JSON.parse(fr.result);if(!d||!Array.isArray(d.items))throw 0;
-        const items=d.items.filter(x=>x&&['stay','travel','activity'].includes(x.kind));
+        const items=d.items.filter(x=>x&&['stay','travel','activity','expense'].includes(x.kind));
         if(Array.isArray(d.files)){for(const f of d.files){if(f&&f.id&&typeof f.data==='string'){try{await files.put({id:String(f.id),name:String(f.name||'Ticket'),type:String(f.type||''),data:b64ToBuf(f.data)});}catch(e){}}}}
         await store.replaceAll(items,d.settings&&typeof d.settings==='object'?{tripName:String(d.settings.tripName||''),currency:CUR.includes(d.settings.currency)?d.settings.currency:'EUR'}:null);
         closeSheet();state.tab='schedule';render(true);toast('Loaded '+items.length+' items');gcFiles();
