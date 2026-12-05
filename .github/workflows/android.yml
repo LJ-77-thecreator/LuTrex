@@ -1,0 +1,71 @@
+name: Build Android app
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'android/**'
+      - '.github/workflows/android.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check signing password
+        id: key
+        env:
+          PW: ${{ secrets.LUTREX_KEY_PASSWORD }}
+        run: |
+          if [ -z "$PW" ]; then
+            echo "::warning::Add the repository secret LUTREX_KEY_PASSWORD to build the app."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.key.outputs.ok == 'true'
+
+      - uses: actions/setup-java@v4
+        if: steps.key.outputs.ok == 'true'
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+        if: steps.key.outputs.ok == 'true'
+
+      - name: Build APK
+        if: steps.key.outputs.ok == 'true'
+        working-directory: android
+        env:
+          LUTREX_KEY_PASSWORD: ${{ secrets.LUTREX_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk ../LuTrex.apk
+
+      - uses: actions/upload-artifact@v4
+        if: steps.key.outputs.ok == 'true'
+        with:
+          name: LuTrex-apk
+          path: LuTrex.apk
+
+      - name: Publish as download
+        if: steps.key.outputs.ok == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete android --yes --cleanup-tag || true
+          gh release create android LuTrex.apk \
+            --title "LuTrex Android app (build ${{ github.run_number }})" \
+            --notes "Install on your Samsung phone: open this page on the phone and tap LuTrex.apk. Build ${{ github.run_number }}." \
+            --latest

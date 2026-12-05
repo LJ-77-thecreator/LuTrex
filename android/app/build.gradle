@@ -1,0 +1,49 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Each GitHub build gets a higher number, so the phone accepts it as an update.
+def buildNumber = (System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()
+
+android {
+    namespace 'io.github.lj77.lutrex'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'io.github.lj77.lutrex'
+        minSdk 26
+        targetSdk 35
+        versionCode buildNumber
+        versionName "1.0.${buildNumber}"
+    }
+
+    signingConfigs {
+        // Personal sideload key. Keep the same key forever, or the phone
+        // will refuse to install new versions over the old one.
+        // The key file is password protected; the password lives only in the
+        // GitHub secret LUTREX_KEY_PASSWORD (never in this repository).
+        lutrex {
+            storeFile file('../lutrex.keystore')
+            storePassword System.getenv('LUTREX_KEY_PASSWORD') ?: ''
+            keyAlias 'lutrex'
+            keyPassword System.getenv('LUTREX_KEY_PASSWORD') ?: ''
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.lutrex
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.12.1'
+    implementation 'androidx.core:core:1.13.1'
+}
