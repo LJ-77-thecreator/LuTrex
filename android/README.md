@@ -11,3 +11,5 @@ It is built automatically by GitHub Actions (`.github/workflows/android.yml`) wh
 `android/` changes. Every build gets a higher version number so it installs over the old one.
 `lutrex.keystore` is the signing key (password protected; the password is only in the GitHub
 secret `LUTREX_KEY_PASSWORD`). Keep it unchanged, or updates will not install over the existing app.
+
+First signed build: 2026-12-07.
