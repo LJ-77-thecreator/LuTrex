@@ -220,6 +220,33 @@ a.btn{color:inherit;text-decoration:none}
 .banner{margin-top:10px;font-size:12px;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:flex;gap:8px;align-items:center}
 .banner button{margin-left:auto;background:none;border:0;color:var(--brand);font-weight:600;font-size:12px;padding:2px}
 
+/* Stay calendar: whole trip on one screen, no scrolling */
+.sview{display:flex;gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex:none}
+.sview button{width:36px;height:34px;border:0;background:var(--surface);color:var(--faint);display:grid;place-items:center}
+.sview button+button{border-left:1px solid var(--line)}
+.sview button.on{background:var(--surface2);color:var(--stay)}
+.scal{height:100%;display:flex;flex-direction:column;min-height:0}
+.scal .vhead{flex:none}
+.scal-sub{flex:none;font-size:12px;color:var(--muted);padding-bottom:6px;display:flex;justify-content:space-between;gap:8px}
+.scal-sub b{color:var(--fg);font-weight:600}
+.sgrid{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);gap:3px;padding-bottom:6px}
+.dows{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.dow{font-size:10px;color:var(--faint);text-align:center;font-weight:600;padding-bottom:1px}
+.swk{min-height:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:17px minmax(0,1fr);gap:0 3px}
+.scell{grid-row:1 / 3;min-width:0;min-height:0;border-radius:7px;background:var(--surface);padding:3px 4px;font-size:11px;font-weight:600;line-height:1.1;color:var(--fg)}
+.scell small{font-size:8.5px;color:var(--muted);text-transform:uppercase}
+.scell.off{background:transparent;color:var(--faint)}
+.scell.today{outline:2px solid var(--brand);outline-offset:-2px;color:var(--brand)}
+.sbar{grid-row:2;align-self:stretch;margin:0 1px 3px;min-width:0;min-height:0;border:0;border-radius:6px;background:color-mix(in srgb,var(--sc) 28%,#000);box-shadow:inset 3px 0 0 var(--sc);color:var(--sc);font:inherit;font-size:10.5px;font-weight:700;line-height:1.15;padding:3px 3px 3px 6px;text-align:left;display:flex;align-items:flex-start;overflow:hidden;overflow-wrap:anywhere;z-index:1}
+.sbar.one{font-size:9.5px;letter-spacing:-.2px;padding-left:5px;padding-right:2px}
+.sbar.nobed{background:transparent;border:1px dashed #6a2f2f;box-shadow:none;color:var(--due);font-weight:600;padding-left:4px}
+.sbar.end{background:transparent;box-shadow:none;color:var(--muted);font-weight:600;padding-left:4px}
+.skey{flex:none;max-height:28%;overflow-y:auto;display:flex;flex-wrap:wrap;gap:5px;padding-bottom:10px}
+.skey button{display:flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:4px 7px;font-size:11px;color:var(--fg);max-width:100%}
+.skey i{width:9px;height:9px;border-radius:3px;background:var(--sc);flex:none}
+.skey span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.skey small{color:var(--muted);white-space:nowrap}
+
 /* Tab bar */
 .tabs{flex:none;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line);background:var(--bg);padding-left:max(6px,env(safe-area-inset-left,0px));padding-right:max(6px,env(safe-area-inset-right,0px));padding-bottom:max(4px,calc(env(safe-area-inset-bottom,0px) - 14px))}
 .tab{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 0 5px;border:0;background:none;color:var(--faint);font-size:10px;font-weight:500}
@@ -313,6 +340,7 @@ const P={
   right:'<path d="m9 18 6-6-6-6"/>',
   left:'<path d="m15 18-6-6 6-6"/>',
   to:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+  list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
   moon:'<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
   dl:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
   up:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>',
@@ -370,7 +398,7 @@ function countdown(ms){
 function toast(msg){const h=$('#toastHost');h.innerHTML='<div class="toast" role="status">'+esc(msg)+'</div>';clearTimeout(toast.t);toast.t=setTimeout(()=>{h.innerHTML='';},2200);}
 
 /* ---------- state + storage ---------- */
-const state={items:[],settings:{tripName:'',currency:'EUR'},tab:'schedule',form:null,prevTab:'schedule',openCostDay:null,loaded:false,offlineNote:''};
+const state={items:[],settings:{tripName:'',currency:'EUR'},tab:'schedule',form:null,prevTab:'schedule',openCostDay:null,stayView:(()=>{try{return localStorage.getItem('lutrex.stayView')||'cal';}catch(e){return 'cal';}})(),loaded:false,offlineNote:''};
 const LS='lutrex.v1';
 const store={
   mode:'local',db:null,dl:null,
@@ -756,9 +784,60 @@ function vSchedule(){
   return h+'<div style="height:24px"></div>';
 }
 
+const SCOL=['#3b8bff','#19d3d3','#b06cff','#ff8a2a','#ff4fa3','#ffd21f','#2fd27a','#c0895a','#8fb4ff','#ff6b6b'];
+function stayToggle(){
+  const c=state.stayView!=='list';
+  return '<div class="sview" role="group" aria-label="View"><button class="'+(c?'on':'')+'" data-act="stayView" data-v="cal" aria-label="Calendar" aria-pressed="'+c+'">'+I('cal')+'</button><button class="'+(c?'':'on')+'" data-act="stayView" data-v="list" aria-label="List" aria-pressed="'+!c+'">'+I('list')+'</button></div>';
+}
+function vStayCal(){
+  const head=viewHead('Accommodation','bed','var(--stay)',stayToggle()+'<button class="btn small" data-act="addkind" data-kind="stay" aria-label="Add accommodation">'+I('plus')+'</button>');
+  const list=stays().filter(s=>/^\d{4}-\d\d-\d\d$/.test(s.from||'')).map(s=>({s,u:s.until&&s.until>s.from?s.until:addDays(s.from,1)})).sort((a,b)=>a.s.from<b.s.from?-1:1);
+  if(!list.length)return '<div class="scal">'+head+(state.items.length?'<div class="emptystate pad"><p>No accommodation yet.</p><button class="btn primary" data-act="addkind" data-kind="stay">'+I('plus')+'Add accommodation</button></div>':emptyState())+'</div>';
+  // one colour per place (city), in the order you get there
+  const col={};let k=0;
+  const place=s=>(s.city||s.name||'?').trim();
+  for(const o of list){const p=place(o.s).toLowerCase();if(!col[p])col[p]=SCOL[k++%SCOL.length];o.c=col[p];}
+  // main trip only: skip stays far away from the rest (same rule as the other tabs)
+  const segs=[];for(const o of list){const g=segs[segs.length-1];if(g&&diffDays(g.to,o.s.from)<=15){g.items.push(o);if(o.u>g.to)g.to=o.u;}else segs.push({from:o.s.from,to:o.u,items:[o]});}
+  let main=segs[0];for(const g of segs)if(g.items.length>main.items.length)main=g;
+  const first=main.from,last=main.to;
+  const night=d=>{let r=null;for(const o of main.items)if(o.s.from<=d&&d<o.u)r=o;return r;};
+  const dow=d=>(toD(d).getUTCDay()+6)%7; // Monday first
+  // show whole calendar months when they fit, otherwise just the trip weeks
+  const som=d=>d.slice(0,8)+'01',eom=d=>addDays(addDays(som(d),32).slice(0,8)+'01',-1);
+  let start=addDays(som(first),-dow(som(first))),end=addDays(eom(last),6-dow(eom(last)));
+  if(diffDays(start,end)+1>10*7){start=addDays(first,-dow(first));end=addDays(last,6-dow(last));}
+  if(diffDays(start,end)+1>16*7)end=addDays(start,16*7-1);
+  const weeks=Math.round((diffDays(start,end)+1)/7);
+  const t=todayStr();
+  let g='<div class="sgrid" style="grid-template-rows:auto repeat('+weeks+',minmax(0,1fr))"><div class="dows">'+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>'<div class="dow">'+x+'</div>').join('')+'</div>';
+  for(let w=start;w<=end;w=addDays(w,7)){
+    let cells='',bars='',run=null;
+    const flush=()=>{if(!run)return;const o=run.o,st=run.c0,span=run.n;
+      bars+=o?'<button class="sbar'+(span===1?' one':'')+'" style="--sc:'+o.c+';grid-column:'+(st+1)+' / span '+span+'" data-id="'+esc(o.s.id)+'" aria-label="'+esc(place(o.s)+', '+(o.s.name||''))+'">'+esc(place(o.s))+'</button>'
+        :'<div class="sbar nobed'+(span===1?' one':'')+'" style="grid-column:'+(st+1)+' / span '+span+'">no bed</div>';run=null;};
+    for(let i=0;i<7;i++){
+      const d=addDays(w,i),p=dparts(d),inTrip=d>=first&&d<=last;
+      const mon=p.d===1||(d===start&&i===0)?' <small>'+p.m+'</small>':'';
+      cells+='<div class="scell'+(inTrip?'':' off')+(d===t?' today':'')+'" style="grid-column:'+(i+1)+'"><span class="tn">'+p.d+'</span>'+mon+'</div>';
+      const o=inTrip&&d<last?night(d):undefined;
+      if(o===undefined){flush();if(d===last)bars+='<div class="sbar end" style="grid-column:'+(i+1)+'">out</div>';continue;}
+      if(run&&run.o===o)run.n++;else{flush();run={o,c0:i,n:1};}
+    }
+    flush();
+    g+='<div class="swk">'+cells+bars+'</div>';
+  }
+  g+='</div>';
+  const nightsTotal=diffDays(first,last);
+  const sub='<div class="scal-sub pad"><span><b>'+esc(dlabel(first))+'</b> \u2192 <b>'+esc(dlabel(last))+'</b></span><span>'+nightsTotal+' night'+(nightsTotal===1?'':'s')+'</span></div>';
+  const key='<div class="skey pad">'+main.items.map(o=>{const n=diffDays(o.s.from,o.u);return '<button style="--sc:'+o.c+'" data-id="'+esc(o.s.id)+'"><i></i><span>'+esc(place(o.s))+(o.s.name&&o.s.name!==place(o.s)?' \u00b7 '+esc(o.s.name):'')+'</span><small>'+dparts(o.s.from).d+'.'+(toD(o.s.from).getUTCMonth()+1)+'. \u00b7 '+n+'n</small></button>';}).join('')+'</div>';
+  return '<div class="scal">'+head+sub+'<div class="pad" style="flex:1;min-height:0;display:flex;flex-direction:column">'+g+'</div>'+key+'</div>';
+}
+
 function vStays(){
+  if(state.stayView!=='list')return vStayCal();
   const days=tripDays();
-  let h=viewHead('Accommodation','bed','var(--stay)','<button class="btn small" data-act="addkind" data-kind="stay">'+I('plus')+'</button>')+
+  let h=viewHead('Accommodation','bed','var(--stay)',stayToggle()+'<button class="btn small" data-act="addkind" data-kind="stay" aria-label="Add accommodation">'+I('plus')+'</button>')+
     '<div class="legend pad"><span>'+I('in')+'in</span><span>'+I('out')+'out</span><span>'+I('fork')+'breakfast</span><span><span class="via booking">B.</span>Booking</span><span><span class="via expedia">E</span>Expedia</span></div>';
   if(!days.length)return h+emptyState();
   h+='<div class="pad">';
@@ -1216,7 +1295,7 @@ function screenInfo(){
     'visible: '+(vv?Math.round(vv.width)+' x '+Math.round(vv.height)+' (top '+Math.round(vv.offsetTop)+')':'?')+'\n'+
     'safe area: top '+ins[0]+'  bottom '+ins[1]+'\n'+
     'app box: '+Math.round(app.top)+' to '+Math.round(app.bottom)+'   tab bar '+Math.round(tabs.top)+' to '+Math.round(tabs.bottom)+'\n'+
-    'status bar style: '+(((document.querySelector('meta[name=apple-mobile-web-app-status-bar-style]')||{}).content)||'?')+'   version 12';
+    'status bar style: '+(((document.querySelector('meta[name=apple-mobile-web-app-status-bar-style]')||{}).content)||'?')+'   version 13';
 }
 /* ---------- export ---------- */
 function icsText(){
@@ -1354,6 +1433,7 @@ document.addEventListener('click',async ev=>{
     if(act==='add'){state.prevTab=state.tab;state.form=null;goTab('add');return;}
     if(act==='addkind'){openForm(newItem(a.dataset.kind),true);return;}
     if(act==='formBack'){state.form=null;goTab(state.prevTab||'schedule');gcFiles();return;}
+    if(act==='stayView'){state.stayView=a.dataset.v;try{localStorage.setItem('lutrex.stayView',a.dataset.v);}catch(e){}render(true);return;}
     if(act==='jump'){scrollFocus(a.dataset.day);return;}
     if(act==='costday'){state.openCostDay=state.openCostDay===a.dataset.day?null:a.dataset.day;render();return;}
     if(act==='askDelete'){$('#delArea').innerHTML='<div class="confirm">Delete this item?<button type="button" class="btn small danger" data-act="doDelete">Delete</button><button type="button" class="btn small" data-act="cancelDelete">Keep</button></div>';return;}
